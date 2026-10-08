@@ -1,0 +1,6 @@
+- Entender se eram dois repositórios ou só um com o front e o back juntos
+- Entender se as tecnologias estão com as versões solicitadas
+- Decisão: Começar pelo backend
+- Entender as dependências
+- 
+- 

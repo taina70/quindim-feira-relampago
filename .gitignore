@@ -1,0 +1,25 @@
+# Python / Pytest / Environment
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+
+# Node / Nuxt
+node_modules/
+.nuxt/
+.output/
+dist/
+*.log
+
+# Docker / OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.env
