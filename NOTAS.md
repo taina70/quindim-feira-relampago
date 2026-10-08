@@ -2,5 +2,17 @@
 - Entender se as tecnologias estão com as versões solicitadas
 - Decisão: Começar pelo backend
 - Entender as dependências
-- 
-- 
+- Erros de versão de Flash
+- Entendendo o pyproject.toml
+- Configurando a primeira rota e testando no postmam e navegador
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
+-
