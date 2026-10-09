@@ -5,19 +5,22 @@
 - Entender as dependências
 - Erros de versão de Flask
 - Entendendo o pyproject.toml
-- Configurando a primeira rota e testando no postmam e navegador
+- Configurando a primeira rota e testando no postman e navegador
 02
 - Entender onde colocar o dockerfile
 -  Decisão: Seeds, DB e schemas dentro de suas pastas para fins de organização e escalabilidade (índices, tabelas, dados fictícios)
 - Validar endpoint com o Postman (api/livros)
-- Criando serviço de reserva para evitar que clientes nõa comprem o mesmo livro (operação atômica)
+- Criando serviço de reserva para evitar que clientes não comprem o mesmo livro (operação atômica)
 - Entender a necessidade de rotas especificas 
 - Decisão: Refatoração de rotas
-- Validar endpoint com o Postman (api/servicos)
+- Validar endpoint com o Postman (api/reservas)
+- Criando a finalização de compras (alteração do status)
+- Entender a necessidade das funções de reserva e finalizar reserva estarem no mesmo arquivo
+- Decisão: Reserva e finalizar manter no mesmo arquivos e refatorar caso seja necessaŕio mais regras
+- Validar endpoint com o Postman (api/reservas/finalizar)
+- Erro: 405 ao tentar pegar o métod GET (api/reservas), não existia a rota GET para este fim de ver todas as reservas e apenas uma reserva
+- Dados não foram persistidos no banco MongoDB, pois toda vez que sumiu os  dados por causa do comando "docker compose up --build" ao rodar o projeto
+- Validar endpoint de ver todas as reservas, apenas uma reservas e finalizar reserva com o Postman
 - 
-- 
-- 
-- 
-- 
-- 
-- 
+-
+-

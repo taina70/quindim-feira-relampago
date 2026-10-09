@@ -22,3 +22,8 @@ class ReservaResponseSchema(BaseModel):
     usuario_id: str
     status: str  # "ativa", "expirada", "concluida"
     criado_em: datetime
+
+class FinalizarReservaSchema(BaseModel):
+    reserva_id: str = Field(..., description="ID da reserva a ser finalizada")
+    usuario_id: str = Field(..., description="ID do usuário dono da reserva")
+
