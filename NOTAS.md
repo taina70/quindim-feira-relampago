@@ -22,5 +22,11 @@
 - Dados não foram persistidos no banco MongoDB, pois toda vez que sumiu os  dados por causa do comando "docker compose up --build" ao rodar o projeto
 - Validar endpoint de ver todas as reservas, apenas uma reservas e finalizar reserva com o Postman
 - Criar um README.md especifico para o backend com exemplos e explicações para fins de testes
--
--
+-  Decisão: Validar as regras de negócio antes de iniciar a criação dos testes 
+- Correção parte 1: Subsituir "api" ou  "v1", formato das respostas (helper para erros)
+- Problema com cache, foi resolvido limpando ele.
+- 
+- 
+- 
+- 
+- 

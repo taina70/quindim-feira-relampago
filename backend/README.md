@@ -34,11 +34,11 @@ API Backend desenvolvida em Python com Flask e MongoDB para gerenciamento de ven
 
 
 2. Reservas
-- Criar Reserva (POST /api/reservas)
+- Criar Reserva (POST /v1/reservas)
 - Lista todas as reservas cadastradas
-- Cria uma nova reserva de 15 min e decrementa o estoque - POST (/api/reservas)
-- Busca os detalhes de uma reserva específica por ID - GET (/api/reservas/id)
-- Finaliza a compra (checkout) de uma reserva ativa - POST (/api/reservas/finalizar)
+- Cria uma nova reserva de 15 min e decrementa o estoque - POST (/v1/reservas)
+- Busca os detalhes de uma reserva específica por ID - GET (/reservas/id)
+- Finaliza a compra (checkout) de uma reserva ativa - POST (/v1/reservas/finalizar)
 
 
 🧪 Exemplos de Requisições
@@ -49,7 +49,7 @@ API Backend desenvolvida em Python com Flask e MongoDB para gerenciamento de ven
   "usuario_id": "user123"
 }
 
-Finalizar Reserva (POST /api/reservas/finalizar)
+Finalizar Reserva (POST /v1/reservas/finalizar)
 
 {
   "reserva_id": "65f123456789...",

@@ -1,24 +1,26 @@
-from flask import Flask, jsonify
-from app.core.db import setup_indexes
+from flask import Flask
+from app.core.errors import resposta_erro
 from app.routes.livros import livros_bp
 from app.routes.reservas import reservas_bp
 
-app = Flask(__name__)
+def create_app():
+    app = Flask(__name__)
 
-app.register_blueprint(livros_bp)
-app.register_blueprint(reservas_bp)
+    app.register_blueprint(livros_bp, url_prefix="/v1/livros")
+    app.register_blueprint(reservas_bp, url_prefix="/v1/reservas")
 
-with app.app_context():
-    try:
-        setup_indexes()
-    except Exception as e:
-        print(f"Aviso ao inicializar índices: {e}")
+    @app.errorhandler(404)
+    def nao_encontrado(e):
+        return resposta_erro("nao_encontrado", "Recurso não encontrado.", 404)
 
+    @app.errorhandler(405)
+    def metodo_nao_permitido(e):
+        return resposta_erro("requisicao_invalida", "Método HTTP não permitido para esta rota.", 400)
 
-@app.route("/health", methods=["GET"])
-def health():
-    return jsonify({"status": "ok", "mensagem": "API Feira Relâmpago ativa"})
+    @app.errorhandler(Exception)
+    def erro_interno(e):
+        return resposta_erro("erro_interno", "Ocorreu um erro interno no servidor.", 500)
 
+    return app
 
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+app = create_app()
