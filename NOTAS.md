@@ -1,4 +1,4 @@
-01
+Dia 1
 - Entender se eram dois repositórios ou só um com o front e o back juntos
 - Entender se as tecnologias estão com as versões solicitadas
 - Decisão: Começar pelo backend
@@ -6,7 +6,9 @@
 - Erros de versão de Flask
 - Entendendo o pyproject.toml
 - Configurando a primeira rota e testando no postman e navegador
-02
+IA ajudou a relembrar os comandos de verificar versões instaladas()
+
+Dia 2
 - Entender onde colocar o dockerfile
 -  Decisão: Seeds, DB e schemas dentro de suas pastas para fins de organização e escalabilidade (índices, tabelas, dados fictícios)
 - Validar endpoint com o Postman (api/livros)
@@ -31,4 +33,10 @@
 - Ajustar o dockerfile para manter os dados vindo das seeds
 - Validação: Reserva maior que limite disponivel(teste ok)
 - Decisão: Novo campo no seed, disponivel
+- Criação de teste para validar listagem de livros, adição de reserva, estoque insuficiente 
+- Criando fixture 
+-
+IA ajudou a identificar falhas, como o problemas de cache
+-
+-
 -
