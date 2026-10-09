@@ -10,7 +10,10 @@
 - Entender onde colocar o dockerfile
 -  Decisão: Seeds, DB e schemas dentro de suas pastas para fins de organização e escalabilidade (índices, tabelas, dados fictícios)
 - Validar endpoint com o Postman (api/livros)
-- 
+- Criando serviço de reserva para evitar que clientes nõa comprem o mesmo livro (operação atômica)
+- Entender a necessidade de rotas especificas 
+- Decisão: Refatoração de rotas
+- Validar endpoint com o Postman (api/servicos)
 - 
 - 
 - 
