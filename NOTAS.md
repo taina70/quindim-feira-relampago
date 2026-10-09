@@ -23,10 +23,12 @@
 - Validar endpoint de ver todas as reservas, apenas uma reservas e finalizar reserva com o Postman
 - Criar um README.md especifico para o backend com exemplos e explicações para fins de testes
 -  Decisão: Validar as regras de negócio antes de iniciar a criação dos testes 
-- Correção parte 1: Subsituir "api" ou  "v1", formato das respostas (helper para erros)
+- Correção parte 1: Substituir "api" ou  "v1", formato das respostas (helper para erros)
 - Problema com cache, foi resolvido limpando ele.
-- 
-- 
-- 
-- 
-- 
+- Correção parte 2: Carrinho, expiração, descontos, webhook
+- Entendendo os possiveis problemas em usar "sku" no lugar de "id"
+- Decisão: manter o "sku", mas ajustar o código do serviço para evitar possíveis bugs de inconsistência e afins
+- Ajustar o dockerfile para manter os dados vindo das seeds
+- Validação: Reserva maior que limite disponivel(teste ok)
+- Decisão: Novo campo no seed, disponivel
+-

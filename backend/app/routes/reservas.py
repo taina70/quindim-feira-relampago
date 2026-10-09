@@ -7,7 +7,6 @@ from app.services.reserva_service import criar_reserva, finalizar_reserva, obter
 
 reservas_bp = Blueprint("reservas", __name__)
 
-
 @reservas_bp.route("", methods=["POST"])
 def post_reserva():
     data = request.get_json() or {}
@@ -16,51 +15,32 @@ def post_reserva():
         payload = CriarReservaSchema(**data)
     except ValidationError as err:
         return resposta_erro(
-                    codigo="requisicao_invalida",
-                    mensagem="Corpo ou parâmetros fora do contrato.",
-                    status_code=400,
-                    detalhes={"erros": err.errors()},
-                )
+            codigo="requisicao_invalida",
+            mensagem="Corpo ou parâmetros fora do contrato.",
+            status_code=400,
+            detalhes={"erros": err.errors()},
+        )
 
-    resultado = criar_reserva(
+    res, status_code = criar_reserva(
         livro_sku=payload.livro_sku,
         quantidade=payload.quantidade,
         usuario_id=payload.usuario_id,
     )
 
-    if "erro" in resultado:
-        codigo_erro = resultado.get("codigo", "requisicao_invalida")
-        detalhes_erro = resultado.get("detalhes", {})
-        return resposta_erro(
-            codigo=codigo_erro,
-            mensagem=resultado["erro"],
-            status_code=resultado["status_code"],
-            detalhes=detalhes_erro,
-        )
-
-    return jsonify(resultado["reserva"]), resultado["status_code"]
-
+    return jsonify(res), status_code
 
 @reservas_bp.route("", methods=["GET"])
 def get_todas():
-    reservas = listar_todas_reservas()
-    return jsonify(reservas), 200
+    res, status_code = listar_todas_reservas()
+    return jsonify(res), status_code
+
+
 
 @reservas_bp.route("/<reserva_id>", methods=["GET"])
 def get_reserva(reserva_id):
-    resultado = obter_reserva_por_id(reserva_id)
+    res, status_code = obter_reserva_por_id(reserva_id)
+    return jsonify(res), status_code
 
-    if "erro" in resultado:
-        codigo_erro = resultado.get("codigo", "nao_encontrado")
-        detalhes_erro = resultado.get("detalhes", {})
-        return resposta_erro(
-            codigo=codigo_erro,
-            mensagem=resultado["erro"],
-            status_code=resultado["status_code"],
-            detalhes=detalhes_erro,
-        )
-
-    return jsonify(resultado["reserva"]), resultado["status_code"]
 
 @reservas_bp.route("/finalizar", methods=["POST"])
 def post_finalizar_reserva():
@@ -75,19 +55,8 @@ def post_finalizar_reserva():
             status_code=400,
             detalhes={"erros": err.errors()},
         )
-    
-    resultado = finalizar_reserva(
+
+    res, status_code= finalizar_reserva(
         reserva_id=payload.reserva_id, usuario_id=payload.usuario_id
     )
-
-    if "erro" in resultado:
-        codigo_erro = resultado.get("codigo", "requisicao_invalida")
-        detalhes_erro = resultado.get("detalhes", {})
-        return resposta_erro(
-            codigo=codigo_erro,
-            mensagem=resultado["erro"],
-            status_code=resultado["status_code"],
-            detalhes=detalhes_erro,
-        )
-
-    return jsonify(resultado["reserva"]), resultado["status_code"]
+    return jsonify(res), status_code

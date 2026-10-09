@@ -33,6 +33,9 @@ def seed_database():
         }
     ]
 
+    for livro in livros_iniciais:
+        livro["disponivel"] = livro["estoque"]
+
     db.livros.insert_many(livros_iniciais)
     print("Database seeded com sucesso com 3 livros de teste!")
 
