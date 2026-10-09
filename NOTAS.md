@@ -21,6 +21,6 @@
 - Erro: 405 ao tentar pegar o métod GET (api/reservas), não existia a rota GET para este fim de ver todas as reservas e apenas uma reserva
 - Dados não foram persistidos no banco MongoDB, pois toda vez que sumiu os  dados por causa do comando "docker compose up --build" ao rodar o projeto
 - Validar endpoint de ver todas as reservas, apenas uma reservas e finalizar reserva com o Postman
-- 
+- Criar um README.md especifico para o backend com exemplos e explicações para fins de testes
 -
 -
