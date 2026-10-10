@@ -35,7 +35,11 @@ Dia 2
 - Decisão: Novo campo no seed, disponivel
 - Criação de teste para validar listagem de livros, adição de reserva, estoque insuficiente 
 - Criando fixture 
--
+- Bug: Números flutuantes
+- Decisão: Refarar reserva de serviços, confirmação e formação de datas
+- Decisão: Refator o schema livros e criar o schema para reserva
+- Ajuste no teste e rotas para alinhar com o schema
+- Criação de fixture externa
 IA ajudou a identificar falhas, como o problemas de cache
 -
 -

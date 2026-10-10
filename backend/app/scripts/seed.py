@@ -11,7 +11,7 @@ def seed_database():
             "sku": "LIV001",
             "titulo": "O Pequeno Príncipe",
             "autor": "Antoine de Saint-Exupéry",
-            "preco": 29.90,
+            "preco": 2990,
             "estoque": 10,
             "imagem_url": "https://via.placeholder.com/150"
         },
@@ -19,7 +19,7 @@ def seed_database():
             "sku": "LIV002",
             "titulo": "Capitães da Areia",
             "autor": "Jorge Amado",
-            "preco": 39.90,
+            "preco": 3990,
             "estoque": 5,
             "imagem_url": "https://via.placeholder.com/150"
         },
@@ -27,7 +27,7 @@ def seed_database():
             "sku": "LIV003",
             "titulo": "Dom Casmurro",
             "autor": "Machado de Assis",
-            "preco": 24.90,
+            "preco": 2490,
             "estoque": 2,
             "imagem_url": "https://via.placeholder.com/150"
         }

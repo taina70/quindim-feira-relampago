@@ -3,6 +3,7 @@ from app.core.db import get_db
 
 from app.main import create_app
 @pytest.fixture
+
 def app():
     app = create_app()
     app.config.update({
@@ -27,25 +28,29 @@ def test_listar_livros(client):
 def test_reserva_sucesso(client):
     """Garante que uma reserva com estoque suficiente retorna 201"""
     payload = {
-        "livro_sku": "LIV001",
-        "quantidade": 1,
-        "usuario_id": "user-test"
+        "cliente_id": "user_test",
+        "itens": [{"sku": "LIV001", "quantidade": 1}]
     }
     response = client.post('/v1/reservas', json=payload)
     assert response.status_code == 201
-    data = response.get_json()
 
-    assert "reserva" in data
-    assert "id" in data["reserva"]
-    assert data["reserva"]["livro_sku"] == "LIV001"
+    data = response.get_json()
+    assert data["cliente_id"] == "user_test"
+    assert "id" in data
 
 def test_reserva_estoque_insuficiente(client):
     """Garante que tentar reservar mais do que o disponivel retorna 400"""
     payload = {
-        "livro_sku": "LIV001",
-        "quantidade": 999,
-        "usuario_id": "user-test"
+        "cliente_id": "user_test",
+        "itens": [
+            {"sku": "LIV001", "quantidade": 3}
+        ]
     }
+
+    client.post('/v1/reservas', json=payload)
+    client.post('/v1/reservas', json=payload)
+    client.post('/v1/reservas', json=payload)
+
     response = client.post('/v1/reservas', json=payload)
     assert response.status_code == 400
     data = response.get_json()
