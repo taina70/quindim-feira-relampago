@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from app.core.db import get_db
 from app.services.helpers import formatar_iso_z, validar_object_id
-from app.services.reserva_service import processar_expiracoes
+from app.services.reserva_service import processar_expiracoes, _converter_para_datetime
 
 def _calcular_desconto_e_rateio(itens: list):
     total_unidades = sum(item["quantidade"] for item in itens)
@@ -56,41 +56,60 @@ def _calcular_desconto_e_rateio(itens: list):
     return linhas, subtotal_centavos, desconto_total_centavos, total_centavos
 
 def confirmar_reserva(reserva_id: str):
-    processar_expiracoes()
     db = get_db()
-
     obj_id = validar_object_id(reserva_id)
     if not obj_id:
         return {"erro": {"codigo": "nao_encontrado", "mensagem": "Reserva não encontrada.", "detalhes": {}}}, 404
 
-    agora = datetime.now(timezone.utc)
+    processar_expiracoes()
 
-    reserva = db.reservas.find_one_and_update(
-        {"_id": obj_id, "status": "ativa", "expira_em": {"$gt": agora}},
+    reserva = db.reservas.find_one({"_id": obj_id})
+    if not reserva:
+        return {"erro": {"codigo": "nao_encontrado", "mensagem": "Reserva não encontrada.", "detalhes": {}}}, 404
+
+    if reserva["status"] == "confirmada":
+        pedido = db.pedidos.find_one({"reserva_id": str(obj_id)})
+        if pedido:
+            pedido["id"] = str(pedido["_id"])
+            del pedido["_id"]
+            pedido["criado_em"] = formatar_iso_z(pedido.get("criado_em"))
+            return pedido, 200
+
+    if reserva["status"] == "expirada":
+        return {"erro": {"codigo": "reserva_expirada", "mensagem": "A reserva expirou.", "detalhes": {}}}, 410
+
+    agora = datetime.now(timezone.utc)
+    expira_em = _converter_para_datetime(reserva.get("expira_em"))
+
+    if expira_em and expira_em <= agora:
+
+        res_expirada = db.reservas.find_one_and_update(
+            {"_id": obj_id, "status": "ativa"},
+            {"$set": {"status": "expirada"}},
+            return_document=True
+        )
+        if res_expirada:
+            for item in res_expirada.get("itens", []):
+                db.livros.update_one(
+                    {"sku": item["sku"]},
+                    {"$inc": {"disponivel": item["quantidade"]}}
+                )
+        return {"erro": {"codigo": "reserva_expirada", "mensagem": "A reserva expirou.", "detalhes": {}}}, 410
+
+    res_confirmada = db.reservas.find_one_and_update(
+        {"_id": obj_id, "status": "ativa"},
         {"$set": {"status": "confirmada"}},
         return_document=True
     )
 
-    if not reserva:
-        reserva_existente = db.reservas.find_one({"_id": obj_id})
-        if not reserva_existente:
-            return {"erro": {"codigo": "nao_encontrado", "mensagem": "Reserva não encontrada.", "detalhes": {}}}, 404
-
-        if reserva_existente["status"] == "confirmada":
-            pedido = db.pedidos.find_one({"reserva_id": str(obj_id)})
-            if pedido:
-                pedido["id"] = str(pedido["_id"])
-                del pedido["_id"]
-                pedido["criado_em"] = formatar_iso_z(pedido.get("criado_em"))
-                return pedido, 200
-
+    if not res_confirmada:
         return {"erro": {"codigo": "reserva_expirada", "mensagem": "A reserva expirou.", "detalhes": {}}}, 410
 
-    linhas, subtotal, desconto, total = _calcular_desconto_e_rateio(reserva["itens"])
+    linhas, subtotal, desconto, total = _calcular_desconto_e_rateio(res_confirmada["itens"])
 
     doc_pedido = {
         "reserva_id": str(obj_id),
-        "cliente_id": reserva["cliente_id"],
+        "cliente_id": res_confirmada["cliente_id"],
         "status": "aguardando_pagamento",
         "linhas": linhas,
         "subtotal_centavos": subtotal,

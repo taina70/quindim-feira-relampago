@@ -25,7 +25,7 @@ Dia 2
 - Validar endpoint de ver todas as reservas, apenas uma reservas e finalizar reserva com o Postman
 - Criar um README.md especifico para o backend com exemplos e explicações para fins de testes
 -  Decisão: Validar as regras de negócio antes de iniciar a criação dos testes 
-- Correção parte 1: Substituir "api" ou  "v1", formato das respostas (helper para erros)
+- Correção parte 1: Substituir "api" por "v1", formato das respostas (helper para erros)
 - Problema com cache, foi resolvido limpando ele.
 - Correção parte 2: Carrinho, expiração, descontos, webhook
 - Entendendo os possiveis problemas em usar "sku" no lugar de "id"
@@ -41,6 +41,10 @@ Dia 2
 - Ajuste no teste e rotas para alinhar com o schema
 - Criação de fixture externa
 IA ajudou a identificar falhas, como o problemas de cache
+Dia 03
+- Erro do disponivel expirado não retorna ao disponivel, e ao confirma uma reserva ele some com as reservas.
+IA ajudou a entender o melhor cenario para testes únitarios, debugar erro de disponibilidade (problema de conversão de data como string)
+-
 -
 -
 -

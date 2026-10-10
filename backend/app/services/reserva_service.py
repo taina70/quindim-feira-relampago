@@ -5,23 +5,37 @@ from app.services.helpers import formatar_iso_z, validar_object_id
 
 RESERVA_TTL_SEGUNDOS = int(os.getenv("RESERVA_TTL_SEGUNDOS", 900))
 
+def _converter_para_datetime(valor):
+    if isinstance(valor, datetime):
+
+        return valor.replace(tzinfo=timezone.utc) if valor.tzinfo is None else valor
+    if isinstance(valor, str):
+        return datetime.fromisoformat(valor.replace("Z", "+00:00"))
+    return None
+
 def processar_expiracoes():
     db = get_db()
     agora = datetime.now(timezone.utc)
 
-    reservas_expiradas = db.reservas.find({"status": "ativa", "expira_em": {"$lt": agora}})
+    reservas_ativas = db.reservas.find({"status": "ativa"})
 
-    for reserva in reservas_expiradas:
-        res_atualizada = db.reservas.find_one_and_update(
-            {"_id": reserva["_id"], "status": "ativa"},
-            {"$set": {"status": "expirada"}}
-        )
-        if res_atualizada:
-            for item in res_atualizada.get("itens", []):
-                db.livros.update_one(
-                    {"sku": item["sku"]},
-                    {"$inc": {"disponivel": item["quantidade"]}}
-                )
+    for reserva in reservas_ativas:
+        expira_em = _converter_para_datetime(reserva.get("expira_em"))
+        
+        if expira_em and expira_em < agora:
+
+            res_atualizada = db.reservas.find_one_and_update(
+                {"_id": reserva["_id"], "status": "ativa"},
+                {"$set": {"status": "expirada"}},
+                return_document=True
+            )
+
+            if res_atualizada:
+                for item in res_atualizada.get("itens", []):
+                    db.livros.update_one(
+                        {"sku": item["sku"]},
+                        {"$inc": {"disponivel": item["quantidade"]}}
+                    )
 
 def criar_reserva(cliente_id: str, itens: list):
     processar_expiracoes()
