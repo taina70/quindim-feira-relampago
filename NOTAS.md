@@ -49,6 +49,7 @@ Dia 04
 - Correção para histórico de expiração que não esta sendo salvo
 - Ajuste sobre datas e operações atomicas 
 - IA ajudou a entrar no banco do mongo via terminal e entender como altera a data de expiração de forma manual, entender o melhor cenario para testes, debugar o motivo de histórico de expiração sumir
--
--
--
+- Validar concorrencia, entender melhot sobre unicorn com 4 workers
+- Testes para validar concorrencia
+- Confirmar se roda com unicorn com 4 workers
+- IA ajudou a entender o cenário de teste para concorencia
