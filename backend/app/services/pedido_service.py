@@ -3,7 +3,12 @@ from app.core.db import get_db
 from app.services.helpers import formatar_iso_z, validar_object_id
 from app.services.reserva_service import processar_expiracoes, _converter_para_datetime
 
+
 def _calcular_desconto_e_rateio(itens: list):
+    """
+    RN-07 / RN-08: Calcula o desconto progressivo com base na quantidade total
+    de itens e realiza o rateio do desconto de forma proporcional aos centavos.
+    """
     total_unidades = sum(item["quantidade"] for item in itens)
 
     if total_unidades in [1, 2]:
@@ -13,37 +18,35 @@ def _calcular_desconto_e_rateio(itens: list):
     else:
         percentual = 0.15
 
-    subtotal_centavos = sum(item["preco"] * item["quantidade"] for item in itens)
+    subtotal_centavos = sum(item["preco_centavos"] * item["quantidade"] for item in itens)
     desconto_total_centavos = int(round(subtotal_centavos * percentual))
 
     linhas = []
     restos = []
 
     for idx, item in enumerate(itens):
-        valor_linha = item["preco"] * item["quantidade"]
-        
-        if subtotal_centavos > 0:
-            proporcao = (valor_linha * desconto_total_centavos) / subtotal_centavos
-        else:
-            proporcao = 0.0
+        valor_linha = item["preco_centavos"] * item["quantidade"]
 
+        proporcao = (valor_linha * desconto_total_centavos) / subtotal_centavos if subtotal_centavos > 0 else 0.0
         parte_inteira = int(proporcao)
         resto = proporcao - parte_inteira
 
         linhas.append({
             "sku": item["sku"],
             "quantidade": item["quantidade"],
-            "preco": item["preco"],
+            "preco_centavos": item["preco_centavos"],
             "valor_centavos": valor_linha,
             "desconto_centavos": parte_inteira,
             "liquido_centavos": valor_linha - parte_inteira
         })
-        
+
         restos.append((resto, idx))
 
+    # Rateio exato dos centavos sobrantes
     soma_descontos = sum(l["desconto_centavos"] for l in linhas)
     centavos_sobrando = desconto_total_centavos - soma_descontos
 
+    # Ordena os restos em ordem decrescente (maior resto ganha o centavo)
     restos.sort(key=lambda x: (-x[0], x[1]))
 
     for i in range(centavos_sobrando):
@@ -55,19 +58,26 @@ def _calcular_desconto_e_rateio(itens: list):
 
     return linhas, subtotal_centavos, desconto_total_centavos, total_centavos
 
+
 def confirmar_reserva(reserva_id: str):
+    """
+    RN-05 / RN-08: Confirma uma reserva ativa dentro do prazo e gera o pedido
+    correspondente com status 'aguardando_pagamento'.
+    """
     db = get_db()
     obj_id = validar_object_id(reserva_id)
     if not obj_id:
         return {"erro": {"codigo": "nao_encontrado", "mensagem": "Reserva não encontrada.", "detalhes": {}}}, 404
 
+    # 1. Atualiza reservas vencidas no banco
     processar_expiracoes()
 
     reserva = db.reservas.find_one({"_id": obj_id})
     if not reserva:
         return {"erro": {"codigo": "nao_encontrado", "mensagem": "Reserva não encontrada.", "detalhes": {}}}, 404
 
-    if reserva["status"] == "confirmada":
+    # Idempotência: Retorna o pedido caso já tenha sido confirmada anteriormente
+    if reserva.get("status") == "confirmada":
         pedido = db.pedidos.find_one({"reserva_id": str(obj_id)})
         if pedido:
             pedido["id"] = str(pedido["_id"])
@@ -75,37 +85,20 @@ def confirmar_reserva(reserva_id: str):
             pedido["criado_em"] = formatar_iso_z(pedido.get("criado_em"))
             return pedido, 200
 
-    if reserva["status"] == "expirada":
-        return {"erro": {"codigo": "reserva_expirada", "mensagem": "A reserva expirou.", "detalhes": {}}}, 410
-
-    agora = datetime.now(timezone.utc)
-    expira_em = _converter_para_datetime(reserva.get("expira_em"))
-
-    if expira_em and expira_em <= agora:
-
-        res_expirada = db.reservas.find_one_and_update(
-            {"_id": obj_id, "status": "ativa"},
-            {"$set": {"status": "expirada"}},
-            return_document=True
-        )
-        if res_expirada:
-            for item in res_expirada.get("itens", []):
-                db.livros.update_one(
-                    {"sku": item["sku"]},
-                    {"$inc": {"disponivel": item["quantidade"]}}
-                )
-        return {"erro": {"codigo": "reserva_expirada", "mensagem": "A reserva expirou.", "detalhes": {}}}, 410
-
+    # 2. Tenta a transição atômica de status: apenas de 'ativa' para 'confirmada'
     res_confirmada = db.reservas.find_one_and_update(
         {"_id": obj_id, "status": "ativa"},
         {"$set": {"status": "confirmada"}},
         return_document=True
     )
 
+    # Se não atualizou, a reserva já estava 'expirada' ou sofreu race condition
     if not res_confirmada:
         return {"erro": {"codigo": "reserva_expirada", "mensagem": "A reserva expirou.", "detalhes": {}}}, 410
 
-    linhas, subtotal, desconto, total = _calcular_desconto_e_rateio(res_confirmada["itens"])
+    # 3. Gera o pedido com rateio de desconto proporcional
+    agora = datetime.now(timezone.utc)
+    linhas, subtotal, desconto, total = _calcular_desconto_e_rateio(res_confirmada.get("itens", []))
 
     doc_pedido = {
         "reserva_id": str(obj_id),

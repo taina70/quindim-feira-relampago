@@ -44,7 +44,11 @@ IA ajudou a identificar falhas, como o problemas de cache
 Dia 03
 - Erro do disponivel expirado não retorna ao disponivel, e ao confirma uma reserva ele some com as reservas.
 IA ajudou a entender o melhor cenario para testes únitarios, debugar erro de disponibilidade (problema de conversão de data como string)
--
+Dia 04
+- Criação de testar para validar se a expiração funciona, o estoque volta e confirmação funciona com sucesso e com messagem de erro caso seja confirmada depois do tempo de expiração
+- Correção para histórico de expiração que não esta sendo salvo
+- Ajuste sobre datas e operações atomicas 
+- IA ajudou a entrar no banco do mongo via terminal e entender como altera a data de expiração de forma manual, entender o melhor cenario para testes, debugar o motivo de histórico de expiração sumir
 -
 -
 -
