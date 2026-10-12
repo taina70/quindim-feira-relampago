@@ -55,7 +55,7 @@ API Backend desenvolvida em Python com Flask e MongoDB para gerenciamento de ven
   "cliente_id": "cli_123",
   "itens": [
     {
-      "sku": "LIV001",
+      "sku": "QND-001",
       "quantidade": 3
     }
   ]

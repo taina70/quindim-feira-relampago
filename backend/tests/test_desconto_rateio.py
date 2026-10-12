@@ -9,21 +9,21 @@ def test_desconto_progressivo_faixas():
     - 5 ou mais itens: 15%
     """
     
-    itens_2 = [{"sku": "LIV001", "quantidade": 2, "preco_centavos": 1000}]
+    itens_2 = [{"sku": "QND-001", "quantidade": 2, "preco_centavos": 1000}]
     _, subtotal, desconto, total = _calcular_desconto_e_rateio(itens_2)
     assert subtotal == 2000
     assert desconto == 0
     assert total == 2000
 
  
-    itens_3 = [{"sku": "LIV001", "quantidade": 3, "preco_centavos": 1000}]
+    itens_3 = [{"sku": "QND-001", "quantidade": 3, "preco_centavos": 1000}]
     _, subtotal, desconto, total = _calcular_desconto_e_rateio(itens_3)
     assert subtotal == 3000
     assert desconto == 300
     assert total == 2700
 
   
-    itens_5 = [{"sku": "LIV001", "quantidade": 5, "preco_centavos": 1000}]
+    itens_5 = [{"sku": "QND-001", "quantidade": 5, "preco_centavos": 1000}]
     _, subtotal, desconto, total = _calcular_desconto_e_rateio(itens_5)
     assert subtotal == 5000
     assert desconto == 750
@@ -36,8 +36,8 @@ def test_rateio_proporcional_sem_perda_de_centavos():
     igual ao desconto_centavos total do pedido, cobrindo o caso do Postman.
     """
     itens = [
-        {"sku": "LIV001", "quantidade": 2, "preco_centavos": 2990},  
-        {"sku": "LIV002", "quantidade": 1, "preco_centavos": 3990}, 
+        {"sku": "QND-001", "quantidade": 2, "preco_centavos": 2990},  
+        {"sku": "QND-002", "quantidade": 1, "preco_centavos": 3990}, 
     ]
 
     linhas, subtotal, desconto, total = _calcular_desconto_e_rateio(itens)
@@ -62,9 +62,9 @@ def test_rateio_dizima_com_sobra_de_resto():
     Ex: R$ 10,00 (1000 centavos) de desconto dividido entre itens idênticos.
     """
     itens = [
-        {"sku": "LIV001", "quantidade": 1, "preco_centavos": 3333},
-        {"sku": "LIV002", "quantidade": 1, "preco_centavos": 3333},
-        {"sku": "LIV003", "quantidade": 1, "preco_centavos": 3334},
+        {"sku": "QND-001", "quantidade": 1, "preco_centavos": 3333},
+        {"sku": "QND-002", "quantidade": 1, "preco_centavos": 3333},
+        {"sku": "QND-003", "quantidade": 1, "preco_centavos": 3334},
     ]
 
     linhas, subtotal, desconto, total = _calcular_desconto_e_rateio(itens)

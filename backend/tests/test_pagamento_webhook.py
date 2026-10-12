@@ -18,7 +18,7 @@ def client(app):
 def db(app):
     database = get_db()
     database.livros.update_one(
-        {"sku": "LIV001"},
+        {"sku": "QND-001"},
         {"$set": {"titulo": "Livro de Teste", "estoque": 10, "disponivel": 10, "preco_centavos": 2990}},
         upsert=True
     )
@@ -31,7 +31,7 @@ def test_webhook_pagamento_sucesso_pago(client, db):
     """
     res_reserva = client.post("/v1/reservas", json={
         "cliente_id": "cli_test_webhook",
-        "itens": [{"sku": "LIV001", "quantidade": 1}]
+        "itens": [{"sku": "QND-001", "quantidade": 1}]
     })
     reserva_id = res_reserva.get_json()["id"]
 
@@ -61,7 +61,7 @@ def test_webhook_pagamento_idempotencia(client):
     """
     res_reserva = client.post("/v1/reservas", json={
         "cliente_id": "cli_test_idempotencia",
-        "itens": [{"sku": "LIV001", "quantidade": 1}]
+        "itens": [{"sku": "QND-001", "quantidade": 1}]
     })
     reserva_id = res_reserva.get_json()["id"]
     res_confirmar = client.post(f"/v1/reservas/{reserva_id}/confirmar")
@@ -82,12 +82,12 @@ def test_webhook_pagamento_cancelado_restaura_estoque(client, db):
     Processa webhook com status 'cancelado' (ou 'falhou'), atualizando o pedido
     para 'cancelado' e devolvendo os itens ao estoque (coleção livros).
     """
-    livro_inicial = db.livros.find_one({"sku": "LIV001"})
+    livro_inicial = db.livros.find_one({"sku": "QND-001"})
     estoque_inicial = livro_inicial["disponivel"]
 
     res_reserva = client.post("/v1/reservas", json={
         "cliente_id": "cli_test_cancelamento",
-        "itens": [{"sku": "LIV001", "quantidade": 2}]
+        "itens": [{"sku": "QND-001", "quantidade": 2}]
     })
     reserva_id = res_reserva.get_json()["id"]
     res_confirmar = client.post(f"/v1/reservas/{reserva_id}/confirmar")
@@ -102,7 +102,7 @@ def test_webhook_pagamento_cancelado_restaura_estoque(client, db):
     assert response.status_code == 200
     assert response.get_json()["status"] == "cancelado"
 
-    livro_apos_cancelamento = db.livros.find_one({"sku": "LIV001"})
+    livro_apos_cancelamento = db.livros.find_one({"sku": "QND-001"})
     assert livro_apos_cancelamento["disponivel"] == estoque_inicial
 
 

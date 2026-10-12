@@ -11,7 +11,7 @@ def test_concorrencia_reserva_estoque_limite(app):
 
 
     db.livros.update_one(
-        {"sku": "LIV001"},
+        {"sku": "QND-001"},
         {
             "$set": {
                 "titulo": "Livro de Teste Concorrente",
@@ -26,12 +26,12 @@ def test_concorrencia_reserva_estoque_limite(app):
 
     payload_cliente_1 = {
         "cliente_id": "cli_concorrente_1",
-        "itens": [{"sku": "LIV001", "quantidade": 1}]
+        "itens": [{"sku": "QND-001", "quantidade": 1}]
     }
 
     payload_cliente_2 = {
         "cliente_id": "cli_concorrente_2",
-        "itens": [{"sku": "LIV001", "quantidade": 1}]
+        "itens": [{"sku": "QND-001", "quantidade": 1}]
     }
 
     def efetuar_reserva(payload):
@@ -51,5 +51,5 @@ def test_concorrencia_reserva_estoque_limite(app):
 
     assert (400 in status_codes or 422 in status_codes), f"A segunda deveria falhar, mas retornou {status_codes}"
 
-    livro_db = db.livros.find_one({"sku": "LIV001"})
+    livro_db = db.livros.find_one({"sku": "QND-001"})
     assert livro_db["disponivel"] == 0, f"O estoque disponível deveria ser 0, mas ficou em {livro_db['disponivel']}"

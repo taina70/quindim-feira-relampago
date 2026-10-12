@@ -24,7 +24,7 @@ def setup_banco_teste(app):
         
         db.livros.insert_many([
             {
-                "sku": "LIV001",
+                "sku": "QND-001",
                 "titulo": "Livro Teste 1",
                 "autor": "Autor Teste",
                 "preco_centavos": 2990,
@@ -32,7 +32,7 @@ def setup_banco_teste(app):
                 "disponivel": 10
             },
             {
-                "sku": "QND-001",
+                "sku": "QND-002",
                 "titulo": "Livro Teste 2",
                 "autor": "Autor Teste",
                 "preco_centavos": 3990,

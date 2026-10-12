@@ -29,7 +29,7 @@ def test_reserva_sucesso(client):
     """Garante que uma reserva com estoque suficiente retorna 201"""
     payload = {
         "cliente_id": "user_test",
-        "itens": [{"sku": "LIV001", "quantidade": 1}]
+        "itens": [{"sku": "QND-001", "quantidade": 1}]
     }
     response = client.post('/v1/reservas', json=payload)
     assert response.status_code == 201
@@ -43,7 +43,7 @@ def test_reserva_estoque_insuficiente(client):
     payload = {
         "cliente_id": "user_test",
         "itens": [
-            {"sku": "LIV001", "quantidade": 3}
+            {"sku": "QND-001", "quantidade": 3}
         ]
     }
 

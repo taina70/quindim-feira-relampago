@@ -62,5 +62,8 @@ Dia 05
 - Validando no postam a confirmção de pagamento e logo após a alteração
 - Criando testes para garantir pagamento 
 - Identificação de função nula
-
-
+- Criando um readme geral
+- Implementar o funcionalide de header para o admin
+- Criar teste para validar admin com e sem header
+- Correção de nome de campo da seed para ficar de acordo com o doc
+- IA ajudou a entender problemas de inportação

@@ -4,6 +4,7 @@ from app.routes.livros import livros_bp
 from app.routes.reservas import reservas_bp
 from app.routes.pedidos import pedidos_bp
 from app.routes.webhook import webhook_bp
+from app.routes.admin import admin_bp
 
 def create_app():
     app = Flask(__name__)
@@ -12,6 +13,7 @@ def create_app():
     app.register_blueprint(reservas_bp, url_prefix="/v1/reservas")
     app.register_blueprint(webhook_bp, url_prefix="/v1/webhooks")
     app.register_blueprint(pedidos_bp, url_prefix="/v1/pedidos")
+    app.register_blueprint(admin_bp)
 
     @app.errorhandler(404)
     def nao_encontrado(e):
