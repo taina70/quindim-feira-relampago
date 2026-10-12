@@ -2,12 +2,16 @@ from flask import Flask
 from app.core.errors import resposta_erro
 from app.routes.livros import livros_bp
 from app.routes.reservas import reservas_bp
+from app.routes.pedidos import pedidos_bp
+from app.routes.webhook import webhook_bp
 
 def create_app():
     app = Flask(__name__)
 
     app.register_blueprint(livros_bp, url_prefix="/v1/livros")
     app.register_blueprint(reservas_bp, url_prefix="/v1/reservas")
+    app.register_blueprint(webhook_bp, url_prefix="/v1/webhooks")
+    app.register_blueprint(pedidos_bp, url_prefix="/v1/pedidos")
 
     @app.errorhandler(404)
     def nao_encontrado(e):

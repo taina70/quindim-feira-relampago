@@ -5,19 +5,6 @@ from app.services.helpers import formatar_iso_z, validar_object_id
 
 RESERVA_TTL_SEGUNDOS = int(os.getenv("RESERVA_TTL_SEGUNDOS", 900))
 
-def _converter_para_datetime(valor):
-    if not valor:
-        return None
-    if isinstance(valor, datetime):
-        return valor.replace(tzinfo=timezone.utc) if valor.tzinfo is None else valor
-    if isinstance(valor, str):
-        try:
-            dt = datetime.fromisoformat(valor.replace("Z", "+00:00"))
-            return dt.replace(tzinfo=timezone.utc) if dt.tzinfo is None else dt
-        except ValueError:
-            return None
-    return None
-
 def processar_expiracoes():
     db = get_db()
     agora = datetime.now(timezone.utc)

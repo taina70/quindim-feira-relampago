@@ -22,7 +22,7 @@ def db(app):
     database = get_db()
     database.livros.update_one(
         {"sku": "LIV001"},
-        {"$set": {"titulo": "Livro de Teste", "estoque": 10, "disponivel": 10, "preco_centavos_centavos": 2990}},
+        {"$set": {"titulo": "Livro de Teste", "estoque": 10, "disponivel": 10, "preco_centavos": 2990}},
         upsert=True
     )
     return database

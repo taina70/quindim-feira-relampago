@@ -1,12 +1,12 @@
 from datetime import datetime, timezone
 from app.core.db import get_db
 from app.services.helpers import formatar_iso_z, validar_object_id
-from app.services.reserva_service import processar_expiracoes, _converter_para_datetime
+from app.services.reserva_service import processar_expiracoes
 
 
 def _calcular_desconto_e_rateio(itens: list):
     """
-    RN-07 / RN-08: Calcula o desconto progressivo com base na quantidade total
+    Calcula o desconto progressivo com base na quantidade total
     de itens e realiza o rateio do desconto de forma proporcional aos centavos.
     """
     total_unidades = sum(item["quantidade"] for item in itens)
@@ -111,3 +111,20 @@ def confirmar_reserva(reserva_id: str):
     doc_pedido["criado_em"] = formatar_iso_z(doc_pedido["criado_em"])
 
     return doc_pedido, 201
+
+def obter_pedido_por_id(pedido_id: str):
+    db = get_db()
+    obj_id = validar_object_id(pedido_id)
+    if not obj_id:
+        return {"erro": {"codigo": "nao_encontrado", "mensagem": "Pedido não encontrado.", "detalhes": {}}}, 404
+
+    pedido = db.pedidos.find_one({"_id": obj_id})
+    if not pedido:
+        return {"erro": {"codigo": "nao_encontrado", "mensagem": "Pedido não encontrado.", "detalhes": {}}}, 404
+
+    pedido["id"] = str(pedido["_id"])
+    del pedido["_id"]
+    pedido["criado_em"] = formatar_iso_z(pedido.get("criado_em"))
+    pedido["pago_em"] = formatar_iso_z(pedido.get("pago_em"))
+
+    return pedido, 200

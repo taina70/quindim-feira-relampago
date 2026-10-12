@@ -52,8 +52,15 @@ Dia 04
 - Validar concorrencia, entender melhot sobre unicorn com 4 workers
 - Testes para validar concorrencia
 - Confirmar se roda com unicorn com 4 workers
+Dia 05
 - IA ajudou a entender o cenário de teste para concorencia
 - Validando o desconto progressivo e o  Rateito do desconto
-- Criaçaõ de Teste para validar descontro progressivo e rateio de desconto
+- Criação de Teste para validar descontro progressivo e rateio de desconto
 - IA ajudou a entender  como testar a lógica aplicada nos serviços em relação ao desconto
+- Webhook: Criando função e rota de pagamento 
+- Decisão: hook de pagamento separado da função de pedido, rota para checar pedido
+- Validando no postam a confirmção de pagamento e logo após a alteração
+- Criando testes para garantir pagamento 
+- Identificação de função nula
+
 

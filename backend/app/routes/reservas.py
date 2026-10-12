@@ -4,8 +4,7 @@ from app.core.errors import resposta_erro
 from app.schemas.reserva import CriarReservaSchema
 
 from app.services.reserva_service import criar_reserva,obter_reserva_por_id,listar_todas_reservas
-
-from app.services.pedido_service import confirmar_reserva
+from app.services.pedido_service import confirmar_reserva, obter_pedido_por_id
 
 reservas_bp = Blueprint("reservas", __name__)
 
