@@ -53,3 +53,7 @@ Dia 04
 - Testes para validar concorrencia
 - Confirmar se roda com unicorn com 4 workers
 - IA ajudou a entender o cenário de teste para concorencia
+- Validando o desconto progressivo e o  Rateito do desconto
+- Criaçaõ de Teste para validar descontro progressivo e rateio de desconto
+- IA ajudou a entender  como testar a lógica aplicada nos serviços em relação ao desconto
+

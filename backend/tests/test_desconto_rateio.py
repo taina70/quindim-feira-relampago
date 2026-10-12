@@ -1,0 +1,72 @@
+import pytest
+from app.services.pedido_service import _calcular_desconto_e_rateio
+
+def test_desconto_progressivo_faixas():
+    """
+    RN-07: Valida os percentuais de desconto pelas faixas de quantidade.
+    - 1 a 2 itens: 0%
+    - 3 a 4 itens: 10%
+    - 5 ou mais itens: 15%
+    """
+    
+    itens_2 = [{"sku": "LIV001", "quantidade": 2, "preco_centavos": 1000}]
+    _, subtotal, desconto, total = _calcular_desconto_e_rateio(itens_2)
+    assert subtotal == 2000
+    assert desconto == 0
+    assert total == 2000
+
+ 
+    itens_3 = [{"sku": "LIV001", "quantidade": 3, "preco_centavos": 1000}]
+    _, subtotal, desconto, total = _calcular_desconto_e_rateio(itens_3)
+    assert subtotal == 3000
+    assert desconto == 300
+    assert total == 2700
+
+  
+    itens_5 = [{"sku": "LIV001", "quantidade": 5, "preco_centavos": 1000}]
+    _, subtotal, desconto, total = _calcular_desconto_e_rateio(itens_5)
+    assert subtotal == 5000
+    assert desconto == 750
+    assert total == 4250
+
+
+def test_rateio_proporcional_sem_perda_de_centavos():
+    """
+    RN-08: Testa se a soma dos descontos das linhas é RIGOROSAMENTE
+    igual ao desconto_centavos total do pedido, cobrindo o caso do Postman.
+    """
+    itens = [
+        {"sku": "LIV001", "quantidade": 2, "preco_centavos": 2990},  
+        {"sku": "LIV002", "quantidade": 1, "preco_centavos": 3990}, 
+    ]
+
+    linhas, subtotal, desconto, total = _calcular_desconto_e_rateio(itens)
+
+    assert subtotal == 9970
+    assert desconto == 997
+    assert total == 8973
+
+    soma_descontos_linhas = sum(l["desconto_centavos"] for l in linhas)
+    assert soma_descontos_linhas == desconto, (
+        f"Divergência de centavos! Desconto total: {desconto}, "
+        f"Soma das linhas: {soma_descontos_linhas}"
+    )
+
+    for l in linhas:
+        assert l["liquido_centavos"] == l["valor_centavos"] - l["desconto_centavos"]
+
+
+def test_rateio_dizima_com_sobra_de_resto():
+    """
+    Testa a distribuição do resto de arredondamento em casos de dízima.
+    Ex: R$ 10,00 (1000 centavos) de desconto dividido entre itens idênticos.
+    """
+    itens = [
+        {"sku": "LIV001", "quantidade": 1, "preco_centavos": 3333},
+        {"sku": "LIV002", "quantidade": 1, "preco_centavos": 3333},
+        {"sku": "LIV003", "quantidade": 1, "preco_centavos": 3334},
+    ]
+
+    linhas, subtotal, desconto, total = _calcular_desconto_e_rateio(itens)
+
+    assert sum(l["desconto_centavos"] for l in linhas) == desconto

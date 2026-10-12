@@ -42,11 +42,9 @@ def _calcular_desconto_e_rateio(itens: list):
 
         restos.append((resto, idx))
 
-    # Rateio exato dos centavos sobrantes
     soma_descontos = sum(l["desconto_centavos"] for l in linhas)
     centavos_sobrando = desconto_total_centavos - soma_descontos
 
-    # Ordena os restos em ordem decrescente (maior resto ganha o centavo)
     restos.sort(key=lambda x: (-x[0], x[1]))
 
     for i in range(centavos_sobrando):
@@ -69,14 +67,12 @@ def confirmar_reserva(reserva_id: str):
     if not obj_id:
         return {"erro": {"codigo": "nao_encontrado", "mensagem": "Reserva não encontrada.", "detalhes": {}}}, 404
 
-    # 1. Atualiza reservas vencidas no banco
     processar_expiracoes()
 
     reserva = db.reservas.find_one({"_id": obj_id})
     if not reserva:
         return {"erro": {"codigo": "nao_encontrado", "mensagem": "Reserva não encontrada.", "detalhes": {}}}, 404
 
-    # Idempotência: Retorna o pedido caso já tenha sido confirmada anteriormente
     if reserva.get("status") == "confirmada":
         pedido = db.pedidos.find_one({"reserva_id": str(obj_id)})
         if pedido:
@@ -85,18 +81,15 @@ def confirmar_reserva(reserva_id: str):
             pedido["criado_em"] = formatar_iso_z(pedido.get("criado_em"))
             return pedido, 200
 
-    # 2. Tenta a transição atômica de status: apenas de 'ativa' para 'confirmada'
     res_confirmada = db.reservas.find_one_and_update(
         {"_id": obj_id, "status": "ativa"},
         {"$set": {"status": "confirmada"}},
         return_document=True
     )
 
-    # Se não atualizou, a reserva já estava 'expirada' ou sofreu race condition
     if not res_confirmada:
         return {"erro": {"codigo": "reserva_expirada", "mensagem": "A reserva expirou.", "detalhes": {}}}, 410
 
-    # 3. Gera o pedido com rateio de desconto proporcional
     agora = datetime.now(timezone.utc)
     linhas, subtotal, desconto, total = _calcular_desconto_e_rateio(res_confirmada.get("itens", []))
 
