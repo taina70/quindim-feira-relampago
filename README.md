@@ -46,6 +46,12 @@ API Backend desenvolvida em Python com Flask e MongoDB para gerenciamento de ven
 4. Webhooks de Pagamento
 - Processa notificações assíncronas do gateway de pagamento - POST /v1/webhooks/pagamento
 
+5. Admin
+- Reseta banco para o seed inicial - POST (/v1/admin/reset)
+
+6. Healthz 
+Healthcheck de conexão com o MongoDB - GET (/healthz)
+
 
 🧪 Exemplos de Requisições
 
@@ -72,3 +78,4 @@ API Backend desenvolvida em Python com Flask e MongoDB para gerenciamento de ven
 docker compose exec backend uv run pytest -v
 
 docker compose exec backend uv run python -m app.scripts.seed
+

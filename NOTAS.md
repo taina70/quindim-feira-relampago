@@ -73,6 +73,6 @@ Dia 06
 - Decisão: Esses dados devem vir do env, pois são sensiveis
 - Criar testes para validar a assinatura
 - IA Ajudou a debugar o erro e criar testes 
--
+- Ajustar README
 -
 -
