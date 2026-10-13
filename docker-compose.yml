@@ -1,6 +1,7 @@
 version: '3.8'
 
 services:
+
   mongodb:
     image: mongo:8
     container_name: quindim-mongodb
@@ -21,9 +22,10 @@ services:
     container_name: quindim-backend
     ports:
       - "5000:5000"
+    env_file:
+      - .env
     environment:
       - MONGO_URI=mongodb://mongodb:27017/quindim
-      - RESERVA_TTL_SEGUNDOS=900
       - FLASK_DEBUG=1
     volumes:
       - ./backend:/app

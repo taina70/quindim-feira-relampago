@@ -67,3 +67,12 @@ Dia 05
 - Criar teste para validar admin com e sem header
 - Correção de nome de campo da seed para ficar de acordo com o doc
 - IA ajudou a entender problemas de inportação
+Dia 06
+- Checar assinatura no webhook
+- Erro: checkout não autorizado, faltou dados no docker-compose
+- Decisão: Esses dados devem vir do env, pois são sensiveis
+- Criar testes para validar a assinatura
+- IA Ajudou a debugar o erro e criar testes 
+-
+-
+-

@@ -11,7 +11,7 @@ def processar_webhook_pagamento(dados_evento: dict):
     db = get_db()
 
     pedido_id = dados_evento.get("pedido_id")
-    novo_status = dados_evento.get("status")  
+    novo_status = dados_evento.get("status") 
 
     if not pedido_id or not novo_status:
         return {
@@ -42,7 +42,6 @@ def processar_webhook_pagamento(dados_evento: dict):
             }
         }, 404
 
-
     status_atual = pedido.get("status")
     if status_atual in ["pago", "cancelado"]:
         pedido["id"] = str(pedido["_id"])
@@ -60,7 +59,7 @@ def processar_webhook_pagamento(dados_evento: dict):
             return_document=True
         )
 
-    elif novo_status in ["falhou", "cancelado"]:
+    elif novo_status in ["falhou", "cancelado", "recusado", "rejeitado"]:
         pedido_atualizado = db.pedidos.find_one_and_update(
             {"_id": obj_id, "status": "aguardando_pagamento"},
             {"$set": {"status": "cancelado"}},
