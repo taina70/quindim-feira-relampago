@@ -74,5 +74,7 @@ Dia 06
 - Criar testes para validar a assinatura
 - IA Ajudou a debugar o erro e criar testes 
 - Ajustar README
+- Verificar: Avaliação degeral de back, antes de ir pro front
+- Ajustar rota para 5000 e não 8000, remover prints, corrigir banco para apagar tudo ao rodar o teste
 -
 -

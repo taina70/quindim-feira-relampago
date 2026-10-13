@@ -1,13 +1,16 @@
 import pytest
 from app.main import create_app
 from app.core.db import get_db
+import os
+
+os.environ["MONGO_DB_NAME"] = "quindim_test"
 
 @pytest.fixture
 def app():
     app = create_app()
     app.config.update({
         "TESTING": True,
-        "MONGO_DB_NAME": "flash_sale_test"
+        "MONGO_DB_NAME": "quindim_test"
     })
     yield app
 

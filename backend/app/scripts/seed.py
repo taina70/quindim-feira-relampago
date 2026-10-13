@@ -50,7 +50,6 @@ def seed_database():
         livro["disponivel"] = livro["estoque"]
 
     db.livros.insert_many(livros_para_inserir)
-    print("Database seeded com sucesso com os livros oficiais!")
 
 
 if __name__ == "__main__":

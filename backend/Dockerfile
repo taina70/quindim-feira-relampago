@@ -15,7 +15,7 @@ RUN uv sync --frozen --no-dev
 COPY app ./app
 
 # Expor a porta do Flask/Gunicorn
-EXPOSE 5000
+EXPOSE 8000
 
 # Executar via Gunicorn com 4 workers (atendendo o requisito do desafio)
-CMD ["uv", "run", "gunicorn", "-w", "4", "-b", "0.0.0.0:5000", "app.main:app"]
+CMD ["uv", "run", "gunicorn", "--workers", "4", "--bind", "0.0.0.0:8000", "app.main:create_app()"]

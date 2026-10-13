@@ -10,13 +10,6 @@ def validar_assinatura_webhook(payload_bytes: bytes, assinatura_cabecalho: str) 
     segredo = os.getenv("WEBHOOK_SEGREDO", "segredo-de-exemplo").encode("utf-8")
     hmac_calculado = hmac.new(segredo, payload_bytes, hashlib.sha256).hexdigest()
 
-    print("\n--- DEBUG WEBHOOK ---")
-    print(f"Segredo usado no Flask: {os.getenv('WEBHOOK_SEGREDO')}")
-    print(f"Payload bruto recebido (bytes): {payload_bytes}")
-    print(f"Assinatura do Header (Postman): {assinatura_cabecalho}")
-    print(f"Assinatura Calculada (Flask):   {hmac_calculado}")
-    print("---------------------\n")
-
     if not assinatura_cabecalho:
         return False
 
