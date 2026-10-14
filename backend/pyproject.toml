@@ -27,3 +27,8 @@ dev = [
 [tool.ruff]
 target-version = "py312"
 line-length = 88
+
+[tool.pytest.ini_options]
+markers = [
+    "e2e: testes end-to-end com gunicorn e banco real",
+]

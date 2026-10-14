@@ -76,5 +76,9 @@ Dia 06
 - Ajustar README
 - Verificar: Avaliação degeral de back, antes de ir pro front
 - Ajustar rota para 5000 e não 8000, remover prints, corrigir banco para apagar tudo ao rodar o teste
+Dia 07
+- Problemas no dockerfile, depencia de desenvolvimento estava sendo impedida
+- IA ajudou a debuggar e entender os motivos
+- 
 -
 -

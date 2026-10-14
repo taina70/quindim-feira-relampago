@@ -9,8 +9,8 @@ WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
 
 # Instalar dependências no ambiente do sistema/virtual sem dev
-RUN uv sync --frozen --no-dev
 
+RUN uv sync --frozen
 # Copiar o código da aplicação
 COPY app ./app
 
