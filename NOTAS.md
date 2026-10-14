@@ -81,8 +81,8 @@ Dia 07
 - IA ajudou a debuggar e entender os motivos
 - O inicio do frontend 
 - IA me ajudou relembrar os comandos 
--
--
+- Criando rotas com o nuxt
+- Decisão: o docker precisa rodar as seeds toda vez que for subir
 -
 -
 -
