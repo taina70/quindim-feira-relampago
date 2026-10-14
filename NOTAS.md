@@ -79,6 +79,10 @@ Dia 06
 Dia 07
 - Problemas no dockerfile, depencia de desenvolvimento estava sendo impedida
 - IA ajudou a debuggar e entender os motivos
-- 
+- O inicio do frontend 
+- IA me ajudou relembrar os comandos 
+-
+-
+-
 -
 -

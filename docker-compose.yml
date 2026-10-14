@@ -33,5 +33,18 @@ services:
       mongodb:
         condition: service_healthy
 
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: quindim-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - API_INTERNAL_URL=http://backend:8000/v1
+    depends_on:
+      - backend
+
 volumes:
   mongo_data:
+    name: quindim_mongo_data
