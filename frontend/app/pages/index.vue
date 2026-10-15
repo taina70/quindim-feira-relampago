@@ -1,76 +1,62 @@
+<script setup lang="ts">
+const { data, pending, error, refresh } = await useFetch('/api/livros')
+
+const livros = computed(() => (data.value as any)?.livros || [])
+const livroSelecionado = ref<any>(null)
+
+function abrirReserva(livro: any) {
+  livroSelecionado.value = livro
+}
+
+function fecharModal() {
+  livroSelecionado.value = null
+}
+
+function aoReservarSucesso() {
+  refresh()
+}
+</script>
+
 <template>
-  <div>
-    <UPageHero
-      title="Nuxt Starter Template"
-      description="A production-ready starter template powered by Nuxt UI. Build beautiful, accessible, and performant applications in minutes, not hours."
-      :links="[{
-        label: 'Get started',
-        to: 'https://ui.nuxt.com/docs/getting-started/installation/nuxt',
-        target: '_blank',
-        trailingIcon: 'i-lucide-arrow-right',
-        size: 'xl'
-      }, {
-        label: 'Use this template',
-        to: 'https://github.com/nuxt-ui-templates/starter',
-        target: '_blank',
-        icon: 'i-simple-icons-github',
-        size: 'xl',
-        color: 'neutral',
-        variant: 'subtle'
-      }]"
-    />
+  <div class="min-h-screen bg-slate-50/50 p-6 md:p-12 font-sans">
+    <div class="max-w-6xl mx-auto">
 
-    <UPageSection
-      id="features"
-      title="Everything you need to build modern Nuxt apps"
-      description="Start with a solid foundation. This template includes all the essentials for building production-ready applications with Nuxt UI's powerful component system."
-      :features="[{
-        icon: 'i-lucide-rocket',
-        title: 'Production-ready from day one',
-        description: 'Pre-configured with TypeScript, ESLint, Tailwind CSS, and all the best practices. Focus on building features, not setting up tooling.'
-      }, {
-        icon: 'i-lucide-palette',
-        title: 'Beautiful by default',
-        description: 'Leveraging Nuxt UI\'s design system with automatic dark mode, consistent spacing, and polished components that look great out of the box.'
-      }, {
-        icon: 'i-lucide-zap',
-        title: 'Lightning fast',
-        description: 'Optimized for performance with SSR/SSG support, automatic code splitting, and edge-ready deployment. Your users will love the speed.'
-      }, {
-        icon: 'i-lucide-blocks',
-        title: '100+ components included',
-        description: 'Access Nuxt UI\'s comprehensive component library. From forms to navigation, everything is accessible, responsive, and customizable.'
-      }, {
-        icon: 'i-lucide-code-2',
-        title: 'Developer experience first',
-        description: 'Auto-imports, hot module replacement, and TypeScript support. Write less boilerplate and ship more features.'
-      }, {
-        icon: 'i-lucide-shield-check',
-        title: 'Built for scale',
-        description: 'Enterprise-ready architecture with proper error handling, SEO optimization, and security best practices built-in.'
-      }]"
-    />
+      <header class="mb-12 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
+        <div>
+          <span class="text-xs font-bold text-amber-600 uppercase tracking-widest">Feira Relâmpago</span>
+          <h1 class="text-4xl font-black text-slate-900 mt-1">Clube Quindim 📚</h1>
+        </div>
+        <NuxtLink
+          to="/reservas"
+          class="inline-flex items-center gap-2 bg-white border border-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-xl hover:border-amber-500 hover:text-amber-600 transition shadow-sm"
+        >
+          Ver Todas as Reservas →
+        </NuxtLink>
+      </header>
 
-    <UPageSection>
-      <UPageCTA
-        title="Ready to build your next Nuxt app?"
-        description="Join thousands of developers building with Nuxt and Nuxt UI. Get this template and start shipping today."
-        variant="subtle"
-        :links="[{
-          label: 'Start building',
-          to: 'https://ui.nuxt.com/docs/getting-started/installation/nuxt',
-          target: '_blank',
-          trailingIcon: 'i-lucide-arrow-right',
-          color: 'neutral'
-        }, {
-          label: 'View on GitHub',
-          to: 'https://github.com/nuxt-ui-templates/starter',
-          target: '_blank',
-          icon: 'i-simple-icons-github',
-          color: 'neutral',
-          variant: 'outline'
-        }]"
+      <div v-if="pending" class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-pulse">
+        <div v-for="i in 3" :key="i" class="h-64 bg-slate-200/60 rounded-2xl"></div>
+      </div>
+
+      <div v-else-if="error" class="p-6 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl text-center">
+        Ocorreu um erro ao carregar os livros do catálogo.
+      </div>
+
+      <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <BookCard
+          v-for="livro in livros"
+          :key="livro.sku"
+          :livro="livro"
+          @reservar="abrirReserva"
+        />
+      </div>
+
+      <ReservationModal
+        :livro="livroSelecionado"
+        @fechar="fecharModal"
+        @reserva-sucesso="aoReservarSucesso"
       />
-    </UPageSection>
+
+    </div>
   </div>
 </template>

@@ -83,6 +83,8 @@ Dia 07
 - IA me ajudou relembrar os comandos 
 - Criando rotas com o nuxt
 - Decisão: o docker precisa rodar as seeds toda vez que for subir
--
--
+- Paǵina de livros para selecionar e colocar no modal
+- reservas e confirma reserva
+- Necessidade de criar componentes, botao e modal
+- IA ajudou a refatorar a pagina e criar componentes
 -
