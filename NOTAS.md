@@ -93,3 +93,4 @@ Dia 07
 - Necessidade de adicionar mais cenarios
 - Analise se funções desnecessarias
 - Corrigir testes unitarios
+- Ajustar o docker para garatir postas fixas
