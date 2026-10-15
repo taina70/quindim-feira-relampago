@@ -79,3 +79,9 @@ docker compose exec backend uv run pytest -v
 
 docker compose exec backend uv run python -m app.scripts.seed
 
+🖥️ Páginas do Frontend (http://localhost:3000)
+
+
+1 - Catálogo de Livros - Exibe a lista de livros (/)
+2 - Gestão de Reserva - Painel para acompanhamento das reservas efetuadas (/reservas)
+3 -

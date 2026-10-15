@@ -23,6 +23,11 @@ const emit = defineEmits<{
   (e: 'confirmar', id: string): void
 }>()
 
+// Normaliza o status para letras minúsculas (trata "ativa", "ATIVA", "pendente", etc.)
+const statusNormalizado = computed(() => {
+  return (props.reserva.status || 'ativa').toLowerCase()
+})
+
 function formatarData(dataUtc: string) {
   if (!dataUtc) return '-'
   return new Date(dataUtc).toLocaleString('pt-BR', {
@@ -70,27 +75,36 @@ function formatarData(dataUtc: string) {
 
     <!-- Ações de Confirmação -->
     <div class="flex items-center lg:justify-end">
+      <!-- O BOTÃO ESTÁ AQUI: Libera se o status for 'ativa' ou 'pendente' -->
       <button
-        v-if="reserva.status === 'pendente' || !reserva.status"
+        v-if="statusNormalizado === 'ativa' || statusNormalizado === 'pendente'"
         @click="emit('confirmar', reserva.id)"
         :disabled="processandoId === reserva.id"
-        class="w-full lg:w-auto bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-2.5 px-5 rounded-xl transition shadow-sm disabled:opacity-50 text-sm flex items-center justify-center gap-2"
+        class="w-full lg:w-auto bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-2.5 px-5 rounded-xl transition shadow-sm disabled:opacity-50 text-sm flex items-center justify-center gap-2 cursor-pointer"
       >
         ✓ Confirmar Reserva
       </button>
 
+      <!-- Badges Informativas caso a reserva já não seja mais ativa -->
       <span
-        v-else-if="reserva.status === 'confirmada'"
+        v-else-if="statusNormalizado === 'confirmada'"
         class="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl"
       >
         ✓ Confirmada
       </span>
 
       <span
-        v-else-if="reserva.status === 'expirada'"
+        v-else-if="statusNormalizado === 'expirada'"
         class="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-4 py-2 rounded-xl"
       >
         ✕ Expirada
+      </span>
+
+      <span
+        v-else-if="statusNormalizado === 'cancelada'"
+        class="text-xs font-bold text-slate-500 bg-slate-100 border border-slate-200 px-4 py-2 rounded-xl"
+      >
+        ✕ Cancelada
       </span>
     </div>
   </div>

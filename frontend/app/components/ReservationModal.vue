@@ -1,135 +1,111 @@
 <script setup lang="ts">
-interface Livro {
+interface ItemReserva {
   sku: string
-  titulo: string
+  quantidade: number
   preco_centavos: number
-  disponivel: number
+}
+
+interface Reserva {
+  id: string
+  cliente_id: string
+  status?: string
+  criado_em: string
+  expira_em: string
+  itens: ItemReserva[]
 }
 
 const props = defineProps<{
-  livro: Livro | null
+  reserva: Reserva
+  processandoId: string | null
 }>()
 
 const emit = defineEmits<{
-  (e: 'fechar'): void
-  (e: 'reserva-sucesso'): void
+  (e: 'confirmar', id: string): void
 }>()
 
-const clienteId = ref('')
-const quantidade = ref(1)
-const carregando = ref(false)
-const erro = ref('')
-const respostaReserva = ref<any>(null)
+// Normaliza o status para minúsculo para evitar divergências (ex: "ATIVA", "ativa")
+const statusNormalizado = computed(() => {
+  return (props.reserva.status || 'ativa').toLowerCase()
+})
 
-async function submitReserva() {
-  if (!clienteId.value.trim() || !props.livro) return
-
-  carregando.value = true
-  erro.value = ''
-
-  try {
-    const res = await $fetch('/api/reservas', {
-      method: 'POST',
-      body: {
-        cliente_id: clienteId.value.trim(),
-        itens: [
-          {
-            sku: props.livro.sku,
-            quantidade: Number(quantidade.value)
-          }
-        ]
-      }
-    })
-    respostaReserva.value = res
-    emit('reserva-sucesso')
-  } catch (err: any) {
-    erro.value = err.data?.statusMessage || 'Erro ao efetuar reserva.'
-  } finally {
-    carregando.value = false
-  }
+function formatarData(dataUtc: string) {
+  if (!dataUtc) return '-'
+  return new Date(dataUtc).toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit'
+  })
 }
 </script>
 
 <template>
-  <div v-if="livro" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fade-in">
-    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl border border-slate-100 relative">
-
-      <!-- Modal Header -->
-      <div class="flex justify-between items-start mb-6">
-        <div>
-          <span class="text-xs font-bold text-amber-600 uppercase tracking-widest">Nova Reserva</span>
-          <h3 class="text-2xl font-black text-slate-800 mt-1">{{ livro.titulo }}</h3>
-        </div>
-        <button @click="emit('fechar')" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100">
-          ✕
-        </button>
+  <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+    <!-- Dados Principais -->
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="font-mono text-xs font-extrabold bg-slate-100 text-slate-800 border px-2.5 py-1 rounded-md">
+          ID: {{ reserva.id }}
+        </span>
+        <StatusBadge :status="reserva.status" />
       </div>
 
-      <form @submit.prevent="submitReserva" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">ID do Cliente</label>
-          <input
-            v-model="clienteId"
-            type="text"
-            required
-            placeholder="Ex: cliente_123"
-            class="w-full border border-slate-200 rounded-xl p-3 text-slate-800 outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition"
-          />
-        </div>
+      <p class="text-slate-800 font-bold text-lg">
+        Cliente: <span class="text-amber-600">{{ reserva.cliente_id }}</span>
+      </p>
 
-        <div>
-          <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Quantidade</label>
-          <input
-            v-model="quantidade"
-            type="number"
-            min="1"
-            :max="livro.disponivel"
-            required
-            class="w-full border border-slate-200 rounded-xl p-3 text-slate-800 outline-none focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 transition"
-          />
-        </div>
+      <div class="text-xs text-slate-500 space-x-4">
+        <span>Criado: <strong>{{ formatarData(reserva.criado_em) }}</strong></span>
+        <span>Expira: <strong>{{ formatarData(reserva.expira_em) }}</strong></span>
+      </div>
+    </div>
 
-        <!-- Total Calculado -->
-        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex justify-between items-center">
-          <span class="text-sm font-medium text-slate-500">Valor Total</span>
-          <span class="text-2xl font-black text-amber-600">
-            R$ {{ ((livro.preco_centavos * quantidade) / 100).toFixed(2) }}
+    <!-- Itens Reservados -->
+    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 min-w-[280px]">
+      <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Itens Reservados</span>
+      <ul class="space-y-2 text-sm text-slate-700">
+        <li v-for="(it, idx) in reserva.itens" :key="idx" class="flex justify-between items-center gap-4">
+          <span>SKU: <strong class="font-mono text-slate-900">{{ it.sku }}</strong> (Qtd: {{ it.quantidade }})</span>
+          <span class="font-bold text-amber-600">
+            R$ {{ ((it.preco_centavos * it.quantidade) / 100).toFixed(2) }}
           </span>
-        </div>
+        </li>
+      </ul>
+    </div>
 
-        <!-- Alerta de Erro -->
-        <div v-if="erro" class="p-3 bg-rose-50 text-rose-700 rounded-xl text-sm border border-rose-200">
-          {{ erro }}
-        </div>
+    <!-- Ações de Confirmação -->
+    <div class="flex items-center lg:justify-end">
+      <!-- Botão visível para reservas ATIVAS / PENDENTES -->
+      <button
+        v-if="statusNormalizado === 'ativa' || statusNormalizado === 'pendente'"
+        @click="emit('confirmar', reserva.id)"
+        :disabled="processandoId === reserva.id"
+        class="w-full lg:w-auto bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-2.5 px-5 rounded-xl transition shadow-sm disabled:opacity-50 text-sm flex items-center justify-center gap-2 cursor-pointer"
+      >
+        ✓ Confirmar Reserva
+      </button>
 
-        <!-- Alerta de Sucesso -->
-        <div v-if="respostaReserva" class="p-4 bg-emerald-50 text-emerald-900 rounded-2xl border border-emerald-200 text-sm space-y-1">
-          <p class="font-bold text-emerald-800 text-base">Reserva realizada com sucesso! 🎉</p>
-          <p class="text-xs"><strong>ID:</strong> {{ respostaReserva.id }}</p>
-          <p class="text-xs"><strong>Expira em:</strong> {{ respostaReserva.expira_em }}</p>
-        </div>
+      <!-- Badges Informativas para reservas confirmadas ou expiradas -->
+      <span
+        v-else-if="statusNormalizado === 'confirmada'"
+        class="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl"
+      >
+        ✓ Confirmada
+      </span>
 
-        <!-- Botoes -->
-        <div class="flex gap-3 pt-4">
-          <button
-            type="button"
-            @click="emit('fechar')"
-            class="flex-1 py-3 border border-slate-200 text-slate-700 rounded-xl font-bold hover:bg-slate-50 transition"
-          >
-            {{ respostaReserva ? 'Fechar' : 'Cancelar' }}
-          </button>
+      <span
+        v-else-if="statusNormalizado === 'expirada'"
+        class="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-4 py-2 rounded-xl"
+      >
+        ✕ Expirada
+      </span>
 
-          <button
-            v-if="!respostaReserva"
-            type="submit"
-            :disabled="carregando"
-            class="flex-1 py-3 bg-amber-500 text-white rounded-xl font-bold hover:bg-amber-600 transition disabled:opacity-50"
-          >
-            {{ carregando ? 'A processar...' : 'Confirmar' }}
-          </button>
-        </div>
-      </form>
-
+      <span
+        v-else-if="statusNormalizado === 'cancelada'"
+        class="text-xs font-bold text-slate-500 bg-slate-100 border border-slate-200 px-4 py-2 rounded-xl"
+      >
+        ✕ Cancelada
+      </span>
     </div>
   </div>
 </template>
