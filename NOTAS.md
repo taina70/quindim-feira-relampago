@@ -91,3 +91,5 @@ Dia 07
 - Suavizar a reserva no modal
 - Necessidade ajusta o banco de teste 
 - Necessidade de adicionar mais cenarios
+- Analise se funções desnecessarias
+- Corrigir testes unitarios

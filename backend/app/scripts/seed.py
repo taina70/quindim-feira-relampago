@@ -31,26 +31,25 @@ SEED_LIVROS = [
     },
     {
         "sku": "QND-005",
-        "titulo": "A Lua no Bolso edição numerada",
+        "titulo": "A Lua no Bolso — edição numerada",
         "preco_centavos": 12900,
         "estoque": 1,
         "disponivel": 1,
     },
 ]
 
+def garantir_seed():
+    """Insere os livros que faltam, sem apagar nada. Seguro com vários workers."""
+    db = get_db()
+    for livro in SEED_LIVROS:
+        db.livros.update_one({"sku": livro["sku"]}, {"$setOnInsert": livro}, upsert=True)
+
 
 def seed_database():
     db = get_db()
     setup_indexes()
-
     db.livros.delete_many({})
-
-    livros_para_inserir = [livro.copy() for livro in SEED_LIVROS]
-    for livro in livros_para_inserir:
-        livro["disponivel"] = livro["estoque"]
-
-    db.livros.insert_many(livros_para_inserir)
-
+    db.livros.insert_many([livro.copy() for livro in SEED_LIVROS])
 
 if __name__ == "__main__":
     seed_database()

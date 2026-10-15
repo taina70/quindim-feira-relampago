@@ -46,4 +46,6 @@ def setup_banco_teste(app):
         ])
         yield
         db.reservas.delete_many({})
+        db.pedidos.delete_many({})     
+        db.eventos.delete_many({}) 
         db.livros.delete_many({})

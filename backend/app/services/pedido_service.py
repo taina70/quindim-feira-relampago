@@ -1,130 +1,111 @@
 from datetime import datetime, timezone
+
+from pymongo.errors import DuplicateKeyError
+
 from app.core.db import get_db
 from app.services.helpers import formatar_iso_z, validar_object_id
 from app.services.reserva_service import processar_expiracoes
 
 
+def _erro(codigo, mensagem, status):
+    return {"erro": {"codigo": codigo, "mensagem": mensagem, "detalhes": {}}}, status
+
+
 def _calcular_desconto_e_rateio(itens: list):
-    """
-    Calcula o desconto progressivo com base na quantidade total
-    de itens e realiza o rateio do desconto de forma proporcional aos centavos.
-    """
-    total_unidades = sum(item["quantidade"] for item in itens)
+    """Desconto progressivo (RN-07) e rateio por maior resto (RN-08), só com inteiros."""
+    unidades = sum(i["quantidade"] for i in itens)
+    percentual = 0 if unidades <= 2 else 10 if unidades <= 4 else 15
 
-    if total_unidades in [1, 2]:
-        percentual = 0.0
-    elif total_unidades in [3, 4]:
-        percentual = 0.10
+    valores = [i["preco_centavos"] * i["quantidade"] for i in itens]
+    subtotal = sum(valores)
+    desconto_total = (subtotal * percentual + 50) // 100 
+
+    if subtotal:
+        partes = [v * desconto_total // subtotal for v in valores]
+        restos = [v * desconto_total % subtotal for v in valores]
     else:
-        percentual = 0.15
+        partes = [0] * len(valores)
+        restos = [0] * len(valores)
 
-    subtotal_centavos = sum(item["preco_centavos"] * item["quantidade"] for item in itens)
-    desconto_total_centavos = int(round(subtotal_centavos * percentual))
+    sobra = desconto_total - sum(partes)
+    ordem = sorted(range(len(itens)), key=lambda i: (-restos[i], i))
+    for idx in ordem[:sobra]:
+        partes[idx] += 1
 
-    linhas = []
-    restos = []
-
-    for idx, item in enumerate(itens):
-        valor_linha = item["preco_centavos"] * item["quantidade"]
-
-        proporcao = (valor_linha * desconto_total_centavos) / subtotal_centavos if subtotal_centavos > 0 else 0.0
-        parte_inteira = int(proporcao)
-        resto = proporcao - parte_inteira
-
-        linhas.append({
+    linhas = [
+        {
             "sku": item["sku"],
             "quantidade": item["quantidade"],
             "preco_centavos": item["preco_centavos"],
-            "valor_centavos": valor_linha,
-            "desconto_centavos": parte_inteira,
-            "liquido_centavos": valor_linha - parte_inteira
-        })
+            "valor_centavos": valores[i],
+            "desconto_centavos": partes[i],
+            "liquido_centavos": valores[i] - partes[i],
+        }
+        for i, item in enumerate(itens)
+    ]
+    return linhas, subtotal, desconto_total, subtotal - desconto_total
 
-        restos.append((resto, idx))
 
-    soma_descontos = sum(l["desconto_centavos"] for l in linhas)
-    centavos_sobrando = desconto_total_centavos - soma_descontos
-
-    restos.sort(key=lambda x: (-x[0], x[1]))
-
-    for i in range(centavos_sobrando):
-        idx_linha = restos[i][1]
-        linhas[idx_linha]["desconto_centavos"] += 1
-        linhas[idx_linha]["liquido_centavos"] -= 1
-
-    total_centavos = subtotal_centavos - desconto_total_centavos
-
-    return linhas, subtotal_centavos, desconto_total_centavos, total_centavos
+def serializar_pedido(pedido: dict) -> dict:
+    pedido = dict(pedido)
+    pedido["id"] = str(pedido.pop("_id"))
+    pedido["criado_em"] = formatar_iso_z(pedido.get("criado_em"))
+    pedido["pago_em"] = formatar_iso_z(pedido.get("pago_em"))
+    return pedido
 
 
 def confirmar_reserva(reserva_id: str):
-    """
-    RN-05 / RN-08: Confirma uma reserva ativa dentro do prazo e gera o pedido
-    correspondente com status 'aguardando_pagamento'.
-    """
     db = get_db()
     obj_id = validar_object_id(reserva_id)
     if not obj_id:
-        return {"erro": {"codigo": "nao_encontrado", "mensagem": "Reserva não encontrada.", "detalhes": {}}}, 404
+        return _erro("nao_encontrado", "Reserva não encontrada.", 404)
 
     processar_expiracoes()
 
     reserva = db.reservas.find_one({"_id": obj_id})
     if not reserva:
-        return {"erro": {"codigo": "nao_encontrado", "mensagem": "Reserva não encontrada.", "detalhes": {}}}, 404
+        return _erro("nao_encontrado", "Reserva não encontrada.", 404)
 
-    if reserva.get("status") == "confirmada":
-        pedido = db.pedidos.find_one({"reserva_id": str(obj_id)})
-        if pedido:
-            pedido["id"] = str(pedido["_id"])
-            del pedido["_id"]
-            pedido["criado_em"] = formatar_iso_z(pedido.get("criado_em"))
-            return pedido, 200
+    existente = db.pedidos.find_one({"reserva_id": str(obj_id)})
+    if existente:
+        return serializar_pedido(existente), 200
 
-    res_confirmada = db.reservas.find_one_and_update(
-        {"_id": obj_id, "status": "ativa"},
-        {"$set": {"status": "confirmada"}},
-        return_document=True
-    )
+    if reserva["status"] != "ativa":
+        return _erro("reserva_expirada", "A reserva expirou.", 410)
 
-    if not res_confirmada:
-        return {"erro": {"codigo": "reserva_expirada", "mensagem": "A reserva expirou.", "detalhes": {}}}, 410
-
-    agora = datetime.now(timezone.utc)
-    linhas, subtotal, desconto, total = _calcular_desconto_e_rateio(res_confirmada.get("itens", []))
-
-    doc_pedido = {
+    linhas, subtotal, desconto, total = _calcular_desconto_e_rateio(reserva["itens"])
+    doc = {
         "reserva_id": str(obj_id),
-        "cliente_id": res_confirmada["cliente_id"],
+        "cliente_id": reserva["cliente_id"],
         "status": "aguardando_pagamento",
         "linhas": linhas,
         "subtotal_centavos": subtotal,
         "desconto_centavos": desconto,
         "total_centavos": total,
-        "criado_em": agora,
-        "pago_em": None
+        "criado_em": datetime.now(timezone.utc),
+        "pago_em": None,
     }
 
-    res = db.pedidos.insert_one(doc_pedido)
-    doc_pedido["id"] = str(res.inserted_id)
-    del doc_pedido["_id"]
-    doc_pedido["criado_em"] = formatar_iso_z(doc_pedido["criado_em"])
+    try:
+        doc["_id"] = db.pedidos.insert_one(doc).inserted_id
+    except DuplicateKeyError:
+        existente = db.pedidos.find_one({"reserva_id": str(obj_id)})
+        return serializar_pedido(existente), 200
 
-    return doc_pedido, 201
+    confirmada = db.reservas.find_one_and_update(
+        {"_id": obj_id, "status": "ativa", "expira_em": {"$gt": datetime.now(timezone.utc)}},
+        {"$set": {"status": "confirmada"}},
+    )
+    if not confirmada: 
+        db.pedidos.delete_one({"_id": doc["_id"]})
+        return _erro("reserva_expirada", "A reserva expirou.", 410)
+
+    return serializar_pedido(doc), 201
+
 
 def obter_pedido_por_id(pedido_id: str):
-    db = get_db()
     obj_id = validar_object_id(pedido_id)
-    if not obj_id:
-        return {"erro": {"codigo": "nao_encontrado", "mensagem": "Pedido não encontrado.", "detalhes": {}}}, 404
-
-    pedido = db.pedidos.find_one({"_id": obj_id})
+    pedido = get_db().pedidos.find_one({"_id": obj_id}) if obj_id else None
     if not pedido:
-        return {"erro": {"codigo": "nao_encontrado", "mensagem": "Pedido não encontrado.", "detalhes": {}}}, 404
-
-    pedido["id"] = str(pedido["_id"])
-    del pedido["_id"]
-    pedido["criado_em"] = formatar_iso_z(pedido.get("criado_em"))
-    pedido["pago_em"] = formatar_iso_z(pedido.get("pago_em"))
-
-    return pedido, 200
+        return _erro("nao_encontrado", "Pedido não encontrado.", 404)
+    return serializar_pedido(pedido), 200

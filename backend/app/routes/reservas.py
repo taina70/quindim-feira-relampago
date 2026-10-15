@@ -10,34 +10,23 @@ reservas_bp = Blueprint("reservas", __name__)
 
 @reservas_bp.route("", methods=["POST"])
 def post_reserva():
-    data = request.get_json() or {}
-
     try:
-        payload = CriarReservaSchema(**data)
+        payload = CriarReservaSchema.model_validate(request.get_json(silent=True))
     except ValidationError as err:
         return resposta_erro(
-            codigo="requisicao_invalida",
-            mensagem="Corpo ou parâmetros fora do contrato.",
-            status_code=400,
-            detalhes={"erros": err.errors()},
+            "requisicao_invalida", "Corpo ou parâmetros fora do contrato.", 400,
+            {"erros": err.errors(include_url=False, include_context=False)},
         )
 
-    itens_dict = [item.model_dump() for item in payload.itens]
-
-    doc_reserva, erro = criar_reserva(
-        cliente_id=payload.cliente_id,
-        itens=itens_dict
+    reserva, skus_faltando = criar_reserva(
+        payload.cliente_id, [i.model_dump() for i in payload.itens]
     )
-
-    if erro == "estoque_insuficiente":
+    if skus_faltando:
         return resposta_erro(
-            codigo="estoque_insuficiente",
-            mensagem="Estoque insuficiente para um ou mais itens.",
-            status_code=400,
-            detalhes={}
+            "estoque_insuficiente", "Estoque insuficiente para um ou mais itens.", 409,
+            {"skus": skus_faltando},
         )
-
-    return jsonify(doc_reserva), 201
+    return jsonify(reserva), 201
 
 @reservas_bp.route("", methods=["GET"])
 def get_todas():

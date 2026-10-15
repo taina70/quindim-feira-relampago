@@ -11,7 +11,7 @@ def processar_expiracoes():
 
     reservas_vencidas = list(db.reservas.find({
         "status": "ativa",
-        "expira_em": {"$lt": agora}
+        "expira_em": {"$lte": agora}
     }))
 
     for reserva in reservas_vencidas:
@@ -31,56 +31,46 @@ def processar_expiracoes():
 def criar_reserva(cliente_id: str, itens: list):
     processar_expiracoes()
     db = get_db()
-    itens_reservados = []
+    reservados = []
 
     for item in itens:
-        sku = item["sku"]
-        qtd = item["quantidade"]
-
         livro = db.livros.find_one_and_update(
-            {"sku": sku, "disponivel": {"$gte": qtd}},
-            {"$inc": {"disponivel": -qtd}},
-            return_document=True
+            {"sku": item["sku"], "disponivel": {"$gte": item["quantidade"]}},
+            {"$inc": {"disponivel": -item["quantidade"]}},
+            return_document=True,
         )
-
         if not livro:
-            for ja_reservado in itens_reservados:
-                db.livros.update_one(
-                    {"sku": ja_reservado["sku"]},
-                    {"$inc": {"disponivel": ja_reservado["quantidade"]}}
-                )
-            return None, "estoque_insuficiente"
-
-        itens_reservados.append({
-            "sku": sku,
-            "quantidade": qtd,
-            "preco_centavos": livro["preco_centavos"]
-        })
+            for r in reservados:
+                db.livros.update_one({"sku": r["sku"]}, {"$inc": {"disponivel": r["quantidade"]}})
+            return None, _skus_sem_estoque(db, itens) or [item["sku"]]
+        reservados.append(
+            {"sku": item["sku"], "quantidade": item["quantidade"], "preco_centavos": livro["preco_centavos"]}
+        )
 
     agora = datetime.now(timezone.utc)
     expira_em = agora + timedelta(seconds=RESERVA_TTL_SEGUNDOS)
-
-    doc_banco = {
-        "cliente_id": cliente_id,
-        "itens": itens_reservados,
-        "status": "ativa",
-        "criado_em": agora,
-        "expira_em": expira_em
-    }
-
-    res = db.reservas.insert_one(doc_banco)
-
-    resposta_api = {
+    res = db.reservas.insert_one(
+        {"cliente_id": cliente_id, "itens": reservados, "status": "ativa",
+         "criado_em": agora, "expira_em": expira_em}
+    )
+    return {
         "id": str(res.inserted_id),
         "cliente_id": cliente_id,
-        "itens": itens_reservados,
         "status": "ativa",
+        "itens": reservados,
         "criado_em": formatar_iso_z(agora),
-        "expira_em": formatar_iso_z(expira_em)
+        "expira_em": formatar_iso_z(expira_em),
+    }, None
+
+
+def _skus_sem_estoque(db, itens):
+    disponivel = {
+        l["sku"]: l["disponivel"]
+        for l in db.livros.find({"sku": {"$in": [i["sku"] for i in itens]}})
     }
-
-    return resposta_api, None
-
+    return list(dict.fromkeys(
+        i["sku"] for i in itens if disponivel.get(i["sku"], 0) < i["quantidade"]
+    ))
 
 def obter_reserva_por_id(reserva_id: str):
     processar_expiracoes()
