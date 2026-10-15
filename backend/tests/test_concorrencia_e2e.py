@@ -3,8 +3,10 @@ import json
 import urllib.request
 import urllib.error
 import pytest
+import os
 
 BASE_URL = "http://localhost:8000/v1"
+ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "segredo-admin-exemplo")
 
 class ResponseWrapper:
     """Simula a interface de resposta do requests/httpx usando urllib nativo"""
@@ -42,10 +44,14 @@ def test_concorrencia_real_gunicorn_4_workers():
         res = _make_request(
             f"{BASE_URL}/admin/reset",
             method="POST",
-            headers={"X-Admin-Token": "token-admin-seguro"}
+            headers={"X-Admin-Token": ADMIN_TOKEN}
         )
     except urllib.error.URLError:
         pytest.skip("Servidor Docker não está rodando na porta 8000. Pulando teste E2E.")
+    
+    assert res.status_code == 204, (
+        f"Falha ao resetar estoque: HTTP {res.status_code} — {res._body!r}"
+    )
 
     def fazer_reserva(cliente_idx):
         payload = {

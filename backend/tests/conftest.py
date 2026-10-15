@@ -1,9 +1,10 @@
 import pytest
-from app.main import create_app
-from app.core.db import get_db
 import os
 
 os.environ["MONGO_DB_NAME"] = "quindim_test"
+
+from app.main import create_app
+from app.core.db import get_db
 
 @pytest.fixture
 def app():

@@ -1,111 +1,176 @@
-<script setup lang="ts">
-interface ItemReserva {
-  sku: string
-  quantidade: number
-  preco_centavos: number
-}
 
-interface Reserva {
-  id: string
-  cliente_id: string
-  status?: string
-  criado_em: string
-  expira_em: string
-  itens: ItemReserva[]
+<script setup lang="ts">
+interface Livro {
+  sku: string
+  titulo: string
+  preco_centavos: number
+  disponivel: number
 }
 
 const props = defineProps<{
-  reserva: Reserva
-  processandoId: string | null
+  livro: Livro | null
 }>()
 
 const emit = defineEmits<{
-  (e: 'confirmar', id: string): void
+  (e: 'fechar'): void
+  (e: 'reserva-sucesso'): void
 }>()
 
-// Normaliza o status para minúsculo para evitar divergências (ex: "ATIVA", "ativa")
-const statusNormalizado = computed(() => {
-  return (props.reserva.status || 'ativa').toLowerCase()
+const clienteId = ref('')
+const quantidade = ref(1)
+const processando = ref(false)
+const erro = ref('')
+
+watch(() => props.livro, () => {
+  quantidade.value = 1
+  erro.value = ''
 })
 
-function formatarData(dataUtc: string) {
-  if (!dataUtc) return '-'
-  return new Date(dataUtc).toLocaleString('pt-BR', {
-    day: '2-digit',
-    month: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+async function criarReserva() {
+  if (!props.livro) return
+
+  if (!clienteId.value.trim()) {
+    erro.value = 'Informe o identificador do cliente.'
+    return
+  }
+
+  processando.value = true
+  erro.value = ''
+
+  try {
+    await $fetch('/api/reservas', {
+      method: 'POST',
+      body: {
+        cliente_id: clienteId.value.trim(),
+        itens: [
+          {
+            sku: props.livro.sku,
+            quantidade: quantidade.value
+          }
+        ]
+      }
+    })
+
+    emit('reserva-sucesso')
+    setTimeout(() => {
+      emit('fechar')
+    }, 2000)
+  } catch (e: any) {
+    erro.value =
+      e.data?.statusMessage ||
+      e.data?.erro?.mensagem ||
+      e.statusMessage ||
+      'Não foi possível criar a reserva.'
+  } finally {
+    processando.value = false
+  }
 }
 </script>
 
 <template>
-  <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-    <!-- Dados Principais -->
-    <div class="space-y-2">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="font-mono text-xs font-extrabold bg-slate-100 text-slate-800 border px-2.5 py-1 rounded-md">
-          ID: {{ reserva.id }}
-        </span>
-        <StatusBadge :status="reserva.status" />
+  <div
+    v-if="livro"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+    @click.self="!processando && emit('fechar')"
+  >
+    <form
+      class="w-full max-w-md space-y-5 rounded-2xl bg-white p-6 shadow-xl"
+      @submit.prevent="criarReserva"
+    >
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-amber-600">
+            Nova reserva
+          </p>
+          <h2 class="mt-1 text-xl font-bold text-slate-900">
+            {{ livro.titulo }}
+          </h2>
+          <p class="mt-1 text-sm text-slate-500">
+            SKU: {{ livro.sku }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="rounded-lg px-3 py-1 text-xl text-slate-500 hover:bg-slate-100"
+          aria-label="Fechar modal"
+          @click="emit('fechar')"
+        >
+          ×
+        </button>
       </div>
 
-      <p class="text-slate-800 font-bold text-lg">
-        Cliente: <span class="text-amber-600">{{ reserva.cliente_id }}</span>
+      <div>
+        <label for="cliente-id" class="mb-1 block text-sm font-semibold text-slate-700">
+          Identificador do cliente
+        </label>
+        <input
+          id="cliente-id"
+          v-model="clienteId"
+          required
+          maxlength="100"
+          class="w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-amber-500"
+          placeholder="Ex.: cliente-001"
+        />
+      </div>
+
+      <div>
+        <label for="quantidade" class="mb-1 block text-sm font-semibold text-slate-700">
+          Quantidade (máximo 3 por SKU)
+        </label>
+        <select
+          id="quantidade"
+          v-model.number="quantidade"
+          class="w-full rounded-xl border border-slate-300 px-4 py-3"
+        >
+          <option
+            v-for="n in Math.min(3, livro.disponivel)"
+            :key="n"
+            :value="n"
+          >
+            {{ n }} {{ n === 1 ? 'unidade' : 'unidades' }}
+          </option>
+        </select>
+      </div>
+
+      <div class="rounded-xl bg-slate-50 p-4">
+        <div class="flex justify-between gap-4 text-sm text-slate-600">
+          <span>Preço unitário</span>
+          <span>R$ {{ (livro.preco_centavos / 100).toFixed(2) }}</span>
+        </div>
+        <div class="mt-2 flex justify-between gap-4 font-bold text-slate-900">
+          <span>Total estimado</span>
+          <span>
+            R$ {{ ((livro.preco_centavos * quantidade) / 100).toFixed(2) }}
+          </span>
+        </div>
+        <p class="mt-2 text-xs text-slate-500">
+          Disponíveis: {{ livro.disponivel }}
+        </p>
+      </div>
+
+      <p v-if="erro" class="rounded-lg bg-rose-50 p-3 text-sm text-rose-700">
+        {{ erro }}
       </p>
 
-      <div class="text-xs text-slate-500 space-x-4">
-        <span>Criado: <strong>{{ formatarData(reserva.criado_em) }}</strong></span>
-        <span>Expira: <strong>{{ formatarData(reserva.expira_em) }}</strong></span>
+      <div class="flex gap-3">
+        <button
+          type="button"
+          class="flex-1 rounded-xl border border-slate-300 px-4 py-3 font-semibold text-slate-700"
+          :disabled="processando"
+          @click="emit('fechar')"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          class="flex-1 rounded-xl bg-amber-500 px-4 py-3 font-bold text-white hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-50"
+          :disabled="processando || livro.disponivel < 1"
+        >
+          {{ processando ? 'Reservando...' : 'Criar reserva' }}
+        </button>
       </div>
-    </div>
-
-    <!-- Itens Reservados -->
-    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 min-w-[280px]">
-      <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Itens Reservados</span>
-      <ul class="space-y-2 text-sm text-slate-700">
-        <li v-for="(it, idx) in reserva.itens" :key="idx" class="flex justify-between items-center gap-4">
-          <span>SKU: <strong class="font-mono text-slate-900">{{ it.sku }}</strong> (Qtd: {{ it.quantidade }})</span>
-          <span class="font-bold text-amber-600">
-            R$ {{ ((it.preco_centavos * it.quantidade) / 100).toFixed(2) }}
-          </span>
-        </li>
-      </ul>
-    </div>
-
-    <!-- Ações de Confirmação -->
-    <div class="flex items-center lg:justify-end">
-      <!-- Botão visível para reservas ATIVAS / PENDENTES -->
-      <button
-        v-if="statusNormalizado === 'ativa' || statusNormalizado === 'pendente'"
-        @click="emit('confirmar', reserva.id)"
-        :disabled="processandoId === reserva.id"
-        class="w-full lg:w-auto bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-2.5 px-5 rounded-xl transition shadow-sm disabled:opacity-50 text-sm flex items-center justify-center gap-2 cursor-pointer"
-      >
-        ✓ Confirmar Reserva
-      </button>
-
-      <!-- Badges Informativas para reservas confirmadas ou expiradas -->
-      <span
-        v-else-if="statusNormalizado === 'confirmada'"
-        class="text-xs font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-4 py-2 rounded-xl"
-      >
-        ✓ Confirmada
-      </span>
-
-      <span
-        v-else-if="statusNormalizado === 'expirada'"
-        class="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-4 py-2 rounded-xl"
-      >
-        ✕ Expirada
-      </span>
-
-      <span
-        v-else-if="statusNormalizado === 'cancelada'"
-        class="text-xs font-bold text-slate-500 bg-slate-100 border border-slate-200 px-4 py-2 rounded-xl"
-      >
-        ✕ Cancelada
-      </span>
-    </div>
+    </form>
   </div>
 </template>

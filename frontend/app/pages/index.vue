@@ -1,6 +1,12 @@
 <script setup lang="ts">
-const { data, pending, error, refresh } = await useFetch('/api/livros')
-
+const {
+  data,
+  pending,
+  error,
+  refresh
+} = await useFetch('/api/livros', {
+  dedupe: 'defer'
+})
 const livros = computed(() => (data.value as any)?.livros || [])
 const livroSelecionado = ref<any>(null)
 
@@ -34,8 +40,7 @@ function aoReservarSucesso() {
         </NuxtLink>
       </header>
 
-      <div v-if="pending" class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-pulse">
-        <div v-for="i in 3" :key="i" class="h-64 bg-slate-200/60 rounded-2xl"></div>
+<div v-if="pending && !data" class="grid grid-cols-1 md:grid-cols-3 gap-6 animate-pulse">        <div v-for="i in 3" :key="i" class="h-64 bg-slate-200/60 rounded-2xl"></div>
       </div>
 
       <div v-else-if="error" class="p-6 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl text-center">

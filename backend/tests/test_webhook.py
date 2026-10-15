@@ -148,3 +148,28 @@ def test_get_pedido_por_id_sucesso_e_404(client):
 
     res_invalido = client.get("/v1/pedidos/id_invalido")
     assert res_invalido.status_code == 404
+
+
+def test_confirmar_reserva_duas_vezes_retorna_mesmo_pedido(client, db):
+    """Confirmar a mesma reserva duas vezes não deve criar pedidos duplicados."""
+    res_reserva = client.post(
+        "/v1/reservas",
+        json={
+            "cliente_id": "cli_test_confirmacao_idempotente",
+            "itens": [{"sku": "QND-001", "quantidade": 1}],
+        },
+    )
+    assert res_reserva.status_code == 201
+    reserva_id = res_reserva.get_json()["id"]
+
+    primeira = client.post(f"/v1/reservas/{reserva_id}/confirmar")
+    segunda = client.post(f"/v1/reservas/{reserva_id}/confirmar")
+
+    assert primeira.status_code == 201
+    assert segunda.status_code == 200
+    assert primeira.get_json()["id"] == segunda.get_json()["id"]
+
+    quantidade_pedidos = db.pedidos.count_documents(
+        {"reserva_id": reserva_id}
+    )
+    assert quantidade_pedidos == 1

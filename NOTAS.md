@@ -87,4 +87,7 @@ Dia 07
 - reservas e confirma reserva
 - Necessidade de criar componentes, botao e modal
 - IA ajudou a refatorar a pagina e criar componentes
--
+- Revisão geral
+- Suavizar a reserva no modal
+- Necessidade ajusta o banco de teste 
+- Necessidade de adicionar mais cenarios
