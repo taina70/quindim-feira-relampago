@@ -94,3 +94,4 @@ Dia 07
 - Analise se funções desnecessarias
 - Corrigir testes unitarios
 - Ajustar o docker para garatir postas fixas
+- Docker testado local
